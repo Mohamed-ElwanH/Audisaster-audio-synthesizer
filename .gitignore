@@ -1,55 +1,51 @@
-# Visual Studio user-specific files
+# ============================
+# Visual Studio
+# ============================
 .vs/
+*.VC.db
+*.VC.opendb
 *.user
-*.userosscache
 *.suo
+*.userosscache
 *.sln.docstates
 
-# Build results
-[Bb]in/
-[Oo]bj/
-[Ll]og/
-[Tt]emp/
+# ============================
+# Build / Output Folders
+# ============================
+x64/
+x86/
+Debug/
+Release/
+Intermediate/
+build/
+Builds/
 
-# Auto-generated files
-*.dbmdl
-*.pdb
-*.cache
-*.log
-*.tlog
-*.idb
-*.ilk
-
-# Visual Studio working folders
-.ipch/
-_ReSharper*/
-_TestResults*/
-*.ncb
-*.sdf
-*.opensdf
-*.VC.db
-*.VC.VC.opendb
-
-# NuGet packages
-*.nupkg
-packages/
-*.snupkg
-
-# Generated files
-*.dll
+# ============================
+# Compiled Binaries
+# ============================
 *.exe
+*.dll
+*.obj
+*.pdb
+*.lib
+*.exp
 
-# Publish outputs
-publish/
-app.publish/
+# ============================
+# JUCE Auto-generated Code
+# ============================
+JuceLibraryCode/*.cpp
+JuceLibraryCode/*.h
 
-# Rider / JetBrains
-.idea/
-
-# Mac / Windows system files
+# ============================
+# OS-Specific Files
+# ============================
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# Other optional folders
-node_modules/
-.env
+# ============================
+# Logs / Temp
+# ============================
+*.log
+*.cache
+*.tmp
