@@ -5,7 +5,7 @@ MainComponent::MainComponent()
     formatManager.registerBasicFormats();
 
     // Add buttons
-    for (auto* btn : { &loadButton, &restartButton , &stopButton , &fastForwardButton , &rewindButton })
+    for (auto* btn : { &loadButton, &restartButton , & stopButton})
     {
         btn->addListener(this);
         addAndMakeVisible(btn);
@@ -43,23 +43,21 @@ void MainComponent::releaseResources()
 
 void MainComponent::paint(juce::Graphics& g)
 {
-    g.fillAll(juce::Colours::transparentBlack);
+    g.fillAll(juce::Colours::darkgrey);
 }
-//button intailizations 
+
 void MainComponent::resized()
 {
     int y = 20;
     loadButton.setBounds(20, y, 100, 40);
     restartButton.setBounds(140, y, 80, 40);
     stopButton.setBounds(240, y, 80, 40);
-    rewindButton.setBounds(340, y, 80, 40);
-    fastForwardButton.setBounds(440, y, 80, 40);
     /*prevButton.setBounds(340, y, 80, 40);
     nextButton.setBounds(440, y, 80, 40);*/
 
     volumeSlider.setBounds(20, 100, getWidth() - 40, 30);
 }
-//button clicking logic
+
 void MainComponent::buttonClicked(juce::Button* button)
 {
     if (button == &loadButton)
@@ -110,28 +108,6 @@ void MainComponent::buttonClicked(juce::Button* button)
     {
         transportSource.stop();
         transportSource.setPosition(0.0);
-    }
-
-    if (button == &fastForwardButton)
-    {
-        double position = transportSource.getCurrentPosition();
-        position += 10.0;
-        transportSource.setPosition(position);
-    }
-    if (button == &rewindButton)
-    {
-        double position = transportSource.getCurrentPosition();
-        position += -10.0;
-
-        if (position <= 0.0)
-        {
-            position = 0.0;
-            transportSource.setPosition(position);
-        }
-        else
-        {
-            transportSource.setPosition(position);
-        }
     }
 
 }

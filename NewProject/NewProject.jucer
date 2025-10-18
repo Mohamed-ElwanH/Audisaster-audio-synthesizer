@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<JUCERPROJECT id="ainehe" name="NewProject" projectType="guiapp" useAppConfig="0"
+<JUCERPROJECT id="xcyZif" name="NewProject" projectType="guiapp" useAppConfig="0"
               addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1">
-  <MAINGROUP id="CylGwd" name="NewProject">
-    <GROUP id="{D5633B3D-ACD3-1793-DBC8-9AF9962E2A28}" name="Source">
-      <FILE id="szGLVU" name="Main.cpp" compile="1" resource="0" file="Source/Main.cpp"/>
-      <FILE id="d48CLM" name="MainComponent.h" compile="0" resource="0" file="Source/MainComponent.h"/>
-      <FILE id="upf4i2" name="MainComponent.cpp" compile="1" resource="0"
+  <MAINGROUP id="hTLGQi" name="NewProject">
+    <GROUP id="{FD8C73AA-C65C-70DA-7F5C-E41105FB4359}" name="Source">
+      <FILE id="E0jcd6" name="Main.cpp" compile="1" resource="0" file="Source/Main.cpp"/>
+      <FILE id="sEeWpd" name="MainComponent.h" compile="0" resource="0" file="Source/MainComponent.h"/>
+      <FILE id="Pj2N1V" name="MainComponent.cpp" compile="1" resource="0"
             file="Source/MainComponent.cpp"/>
     </GROUP>
   </MAINGROUP>
@@ -31,17 +31,17 @@
         <CONFIGURATION isDebug="0" name="Release" targetName="NewProject"/>
       </CONFIGURATIONS>
       <MODULEPATHS>
-        <MODULEPATH id="juce_audio_basics" path="../../../Juce/JUCE/modules"/>
-        <MODULEPATH id="juce_audio_devices" path="../../../Juce/JUCE/modules"/>
-        <MODULEPATH id="juce_audio_formats" path="../../../Juce/JUCE/modules"/>
-        <MODULEPATH id="juce_audio_processors" path="../../../Juce/JUCE/modules"/>
-        <MODULEPATH id="juce_audio_utils" path="../../../Juce/JUCE/modules"/>
         <MODULEPATH id="juce_core" path="../../../Juce/JUCE/modules"/>
         <MODULEPATH id="juce_data_structures" path="../../../Juce/JUCE/modules"/>
         <MODULEPATH id="juce_events" path="../../../Juce/JUCE/modules"/>
         <MODULEPATH id="juce_graphics" path="../../../Juce/JUCE/modules"/>
         <MODULEPATH id="juce_gui_basics" path="../../../Juce/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_basics" path="../../../Juce/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_devices" path="../../../Juce/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_formats" path="../../../Juce/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors" path="../../../Juce/JUCE/modules"/>
         <MODULEPATH id="juce_gui_extra" path="../../../Juce/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_utils" path="../../../Juce/JUCE/modules"/>
       </MODULEPATHS>
     </VS2022>
   </EXPORTFORMATS>
