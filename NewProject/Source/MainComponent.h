@@ -4,8 +4,8 @@
 #include <vector>
 
 class MainComponent : public juce::AudioAppComponent,
-                      public juce::Button::Listener,
-                      public juce::Slider::Listener
+    public juce::Button::Listener,
+    public juce::Slider::Listener
 {
 public:
     MainComponent();
@@ -31,10 +31,12 @@ private:
     juce::AudioTransportSource transportSource;
 
     // GUI Controls
-    juce::TextButton loadButton { "Load Files" };
-    juce::TextButton restartButton { "Restart" };
-    juce::TextButton stopButton { "Stop" };
+    juce::TextButton loadButton{ "Load Files" };
+    juce::TextButton restartButton{ "Restart" };
+    juce::TextButton stopButton{ "Stop" };
     juce::Slider volumeSlider;
+    juce::TextButton rewindButton{ "<< 10sec" };
+    juce::TextButton fastForwardButton{ ">> 10sec" };
 
     //void loadTrack(const juce::File& file);
     std::unique_ptr<juce::FileChooser> fileChooser;
