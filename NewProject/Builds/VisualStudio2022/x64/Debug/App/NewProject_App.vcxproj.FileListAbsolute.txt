@@ -1,2 +1,2 @@
-F:\Repository\OOp-Assignment-2\NewProject\Builds\VisualStudio2022\x64\Debug\App\NewProject.exe
 C:\Users\yosef\OneDrive\Desktop\NewAss2\audio-synthesizer\NewProject\Builds\VisualStudio2022\x64\Debug\App\NewProject.exe
+F:\Repository\OOp-Assignment-2\NewProject\Builds\VisualStudio2022\x64\Debug\App\NewProject.exe

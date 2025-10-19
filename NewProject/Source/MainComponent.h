@@ -38,6 +38,9 @@ private:
     juce::TextButton rewindButton{ "<< 10sec" };
     juce::TextButton fastForwardButton{ ">> 10sec" };
 
+
+    //mute
+	juce::TextButton muteButton{ "Mute" };
     //void loadTrack(const juce::File& file);
     std::unique_ptr<juce::FileChooser> fileChooser;
 
