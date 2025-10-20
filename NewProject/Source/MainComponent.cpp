@@ -36,7 +36,7 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& buffer
 {
 	transportSource.getNextAudioBlock(bufferToFill);
 
-	// manually handle looping if JUCE misses it
+	// manually handle looping 
 	if (isLooping && transportSource.hasStreamFinished())
 	{
 		transportSource.setPosition(0.0);
@@ -168,7 +168,7 @@ void MainComponent::buttonClicked(juce::Button* button)
 	if (button == &loopButton)
 
 	{
-		// toggle the loop state manually
+		// toggle the loop state 
 		isLooping = !isLooping;
 
 		// update the button UI
@@ -183,7 +183,7 @@ void MainComponent::buttonClicked(juce::Button* button)
 			loopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::grey);
 		}
 
-		DBG("Looping " << (isLooping ? "enabled" : "disabled"));
+		
 	}
 }
 
