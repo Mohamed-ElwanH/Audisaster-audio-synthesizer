@@ -1,11 +1,12 @@
 ﻿#include "MainComponent.h"
 
+
 MainComponent::MainComponent()
 {
 	formatManager.registerBasicFormats();
 
 	// Add buttons
-	for (auto* btn : { &loadButton, &restartButton , &stopButton , &fastForwardButton , &rewindButton , &muteButton })
+	for (auto* btn : { &loadButton, &restartButton , &stopButton , &fastForwardButton , &rewindButton , &muteButton , &loopButton })
 	{
 		btn->addListener(this);
 		addAndMakeVisible(btn);
@@ -34,6 +35,13 @@ void MainComponent::prepareToPlay(int samplesPerBlockExpected, double sampleRate
 void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferToFill)
 {
 	transportSource.getNextAudioBlock(bufferToFill);
+
+	// manually handle looping if JUCE misses it
+	if (isLooping && transportSource.hasStreamFinished())
+	{
+		transportSource.setPosition(0.0);
+		transportSource.start();
+	}
 }
 
 void MainComponent::releaseResources()
@@ -57,6 +65,7 @@ void MainComponent::resized()
 	muteButton.setBounds(540, y, 80, 40);
 	/*prevButton.setBounds(340, y, 80, 40);
 	nextButton.setBounds(440, y, 80, 40);*/
+	loopButton.setBounds(640, y, 80, 40);
 
 	volumeSlider.setBounds(20, 100, getWidth() - 40, 30);
 }
@@ -105,7 +114,7 @@ void MainComponent::buttonClicked(juce::Button* button)
 	}
 
 	if (button == &restartButton)
-	{
+	{ 
 		transportSource.start();
 	}
 
@@ -156,9 +165,26 @@ void MainComponent::buttonClicked(juce::Button* button)
 		}
 
 	}
-	
+	if (button == &loopButton)
 
+	{
+		// toggle the loop state manually
+		isLooping = !isLooping;
 
+		// update the button UI
+		if (isLooping)
+		{
+			loopButton.setButtonText("Loop: On");
+			loopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
+		}
+		else
+		{
+			loopButton.setButtonText("Loop: Off");
+			loopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::grey);
+		}
+
+		DBG("Looping " << (isLooping ? "enabled" : "disabled"));
+	}
 }
 
 void MainComponent::sliderValueChanged(juce::Slider* slider)

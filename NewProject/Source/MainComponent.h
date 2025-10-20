@@ -37,12 +37,14 @@ private:
     juce::Slider volumeSlider;
     juce::TextButton rewindButton{ "<< 10sec" };
     juce::TextButton fastForwardButton{ ">> 10sec" };
+    juce::TextButton loopButton{ "Loop: Off" };
 
 
     //mute
 	juce::TextButton muteButton{ "Mute" };
     //void loadTrack(const juce::File& file);
     std::unique_ptr<juce::FileChooser> fileChooser;
+	bool isLooping = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MainComponent)
 };
