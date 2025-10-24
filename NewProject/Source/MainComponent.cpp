@@ -6,7 +6,7 @@ MainComponent::MainComponent()
 	formatManager.registerBasicFormats();
 
 	// Add buttons
-	for (auto* btn : { &loadButton, &restartButton , &stopButton , &fastForwardButton , &rewindButton , &muteButton , &loopButton })
+	for (auto* btn : { &loadButton, &startButton , &stopButton , &fastForwardButton , &rewindButton , &muteButton , &loopButton, &restartButton, &endButton })
 	{
 		btn->addListener(this);
 		addAndMakeVisible(btn);
@@ -56,20 +56,24 @@ void MainComponent::paint(juce::Graphics& g)
 //button intailizations 
 void MainComponent::resized()
 {
-	int y = 20;
-	loadButton.setBounds(20, y, 100, 40);
-	restartButton.setBounds(140, y, 80, 40);
-	stopButton.setBounds(240, y, 80, 40);
-	rewindButton.setBounds(340, y, 80, 40);
-	fastForwardButton.setBounds(440, y, 80, 40);
-	muteButton.setBounds(540, y, 80, 40);
-	/*prevButton.setBounds(340, y, 80, 40);
-	nextButton.setBounds(440, y, 80, 40);*/
-	loopButton.setBounds(640, y, 80, 40);
-
-	volumeSlider.setBounds(20, 100, getWidth() - 40, 30);
+    int y = 20;
+    loadButton.setBounds(20, y, 100, 40);
+    restartButton.setBounds(130, y, 60, 40);
+    rewindButton.setBounds(200, y, 80, 40);
+    startButton.setBounds(290, y, 60, 40);
+    fastForwardButton.setBounds(360, y, 80, 40);
+    endButton.setBounds(450, y, 60, 40);
+    stopButton.setBounds(520, y, 80, 40);
+    
+    
+    y = 70;
+    loopButton.setBounds(20, y, 100, 40);
+    muteButton.setBounds(130, y, 100, 40);
+    
+    
+    volumeSlider.setBounds(20, 120, getWidth() - 40, 30);
 }
-bool isMuted = false;
+    bool isMuted = false;
 float volume;
 //button clicking logic
 void MainComponent::buttonClicked(juce::Button* button)
@@ -108,21 +112,42 @@ void MainComponent::buttonClicked(juce::Button* button)
 							nullptr,
 							reader->sampleRate);
 						transportSource.start();
-					}
+						Paused = false;
+                    startButton.setButtonText("||");
+						startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
+                }
 				}
 			});
-	}
+       
+    }
 
-	if (button == &restartButton)
+	if (button == &startButton)
 	{ 
-		transportSource.start();
-	}
+        Paused = !Paused;
+
+        if (Paused)
+        {
+            startButton.setButtonText(">");
+            startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
+            transportSource.stop();
+
+        }
+        else
+        {
+            startButton.setButtonText("||");
+            startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
+            transportSource.start();
+        }
+    }
 
 	if (button == &stopButton)
 	{
 		transportSource.stop();
 		transportSource.setPosition(0.0);
-	}
+        Paused = true;
+        startButton.setButtonText(">");
+        startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
+    }
 
 	if (button == &fastForwardButton)
 	{
@@ -145,7 +170,10 @@ void MainComponent::buttonClicked(juce::Button* button)
 			transportSource.setPosition(position);
 		}
 	}
-	
+    if (button == &endButton)
+    {
+        transportSource.setPosition(transportSource.getLengthInSeconds());
+    }
 
 	if (!isMuted)
 	{
@@ -165,6 +193,15 @@ void MainComponent::buttonClicked(juce::Button* button)
 		}
 
 	}
+	if(button == &restartButton)
+    {
+        transportSource.setPosition(0.0);
+        transportSource.start();
+        Paused = false;
+        startButton.setButtonText("||");
+        startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
+
+    }
 	if (button == &loopButton)
 
 	{
