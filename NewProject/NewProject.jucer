@@ -4,6 +4,10 @@
               addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1">
   <MAINGROUP id="hTLGQi" name="NewProject">
     <GROUP id="{FD8C73AA-C65C-70DA-7F5C-E41105FB4359}" name="Source">
+      <FILE id="Qadh6c" name="PlayerAudio.cpp" compile="1" resource="0" file="Source/PlayerAudio.cpp"/>
+      <FILE id="FAqxPz" name="PlayerAudio.h" compile="0" resource="0" file="Source/PlayerAudio.h"/>
+      <FILE id="mnTq1v" name="PlayerGUI.cpp" compile="1" resource="0" file="Source/PlayerGUI.cpp"/>
+      <FILE id="M602Sl" name="PlayerGUI.h" compile="0" resource="0" file="Source/PlayerGUI.h"/>
       <FILE id="E0jcd6" name="Main.cpp" compile="1" resource="0" file="Source/Main.cpp"/>
       <FILE id="sEeWpd" name="MainComponent.h" compile="0" resource="0" file="Source/MainComponent.h"/>
       <FILE id="Pj2N1V" name="MainComponent.cpp" compile="1" resource="0"

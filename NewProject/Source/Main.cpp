@@ -30,7 +30,7 @@ private:
                 DocumentWindow::allButtons)
         {
             setUsingNativeTitleBar(true);
-            setContentOwned(new MainComponent(), true); // MainComponent = our UI + logic
+            setContentOwned(new MainComponent, true); // MainComponent = our UI + logic
             centreWithSize(400, 200);
             setVisible(true);
         }
