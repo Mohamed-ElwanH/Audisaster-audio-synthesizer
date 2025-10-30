@@ -21,6 +21,7 @@ void PlayerAudio::getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferTo
 
 void PlayerAudio::releaseResources()
 {
+	SaveSession();
 	transportSource.releaseResources();
 }
 
@@ -44,6 +45,7 @@ bool PlayerAudio::loadFile(const juce::File& file)
 				0,
 				nullptr,
 				reader->sampleRate);
+			CurrentFile = file;
 			transportSource.start();
 			//Paused = false;
 			/*PlayerGUI::startButton.setButtonText("||");
@@ -96,4 +98,44 @@ PlayerAudio::PlayerAudio()
 
 PlayerAudio::~PlayerAudio()
 {
+	SaveSession();
+}
+
+void PlayerAudio::SaveSession()
+{
+	juce::DynamicObject::Ptr session = new juce::DynamicObject();
+	LastPosition = getCurrentPosition();
+	session->setProperty("LastFile", CurrentFile.getFullPathName());
+	session->setProperty("LastPosition", LastPosition);
+
+	juce::var json(session.get());
+	juce::String jsonString = juce::JSON::toString(json);
+
+	juce::File SaveFile("C:\\Users\\yosef\\OneDrive\\Desktop\\NewAss2\\audio-synthesizer\\NewProject\\Source\\LastSession.json");
+	SaveFile.replaceWithText(jsonString);
+}
+void PlayerAudio::LoadSession()
+{
+	juce::File loadFile("C:\\Users\\yosef\\OneDrive\\Desktop\\NewAss2\\audio-synthesizer\\NewProject\\Source\\LastSession.json");
+
+	if (loadFile.existsAsFile())
+	{
+		juce::var json = juce::JSON::parse(loadFile);
+
+		if (json.isObject())
+		{
+			juce::String lastFilePath = json["LastFile"].toString();
+			double lastPosition = (double)json["LastPosition"];
+
+			if (lastFilePath.isNotEmpty())
+			{
+				juce::File file(lastFilePath);
+				if (file.existsAsFile())
+				{
+					this->loadFile(file);
+					transportSource.setPosition(lastPosition);
+				}
+			}
+		}
+	}
 }

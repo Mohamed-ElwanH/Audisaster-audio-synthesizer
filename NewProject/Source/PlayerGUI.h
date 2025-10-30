@@ -18,6 +18,7 @@ public:
 	void releaseResources();
 
 
+	PlayerAudio& getAudioPlayer() { return playerAudio; }
 
 
 private:

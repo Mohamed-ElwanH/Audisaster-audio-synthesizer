@@ -13,10 +13,12 @@ MainComponent::MainComponent()
 
 	setSize(500, 250);
 	setAudioChannels(0, 2);
+	player1.getAudioPlayer().LoadSession();
 }
 
 MainComponent::~MainComponent()
 {
+	player1.getAudioPlayer().SaveSession();
 	shutdownAudio();
 }
 
