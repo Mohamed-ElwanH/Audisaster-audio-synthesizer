@@ -21,7 +21,7 @@ public:
     double getLengthInSeconds() const;
     //double getLength() const;
     bool hasStreamFinished() const;
-
+    void setPlaybackSpeed(double speed);
 
 
 	// looping and pausing states
@@ -33,6 +33,7 @@ public:
 private:
     juce::AudioFormatManager formatManager;
     std::unique_ptr<juce::AudioFormatReaderSource> readerSource;
+    std::unique_ptr<juce::ResamplingAudioSource> resamplingSource;  
     juce::AudioTransportSource transportSource;
 
     // JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PlayerAudio)

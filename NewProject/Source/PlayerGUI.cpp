@@ -25,6 +25,8 @@ void PlayerGUI::resized()
     
 	//speedSlider.setBounds(250, y, getWidth() - 270, 30);
     volumeSlider.setBounds(20, 120, getWidth() - 40, 30);
+
+	speedSlider.setBounds(70, 160, getWidth() - 90, 30);//Makes it stretch with the window width
 }
 
 
@@ -79,19 +81,19 @@ PlayerGUI::PlayerGUI()
 	addAndMakeVisible(volumeSlider);
 
 	//Speed slider
-	/*speedSlider.setRange(0.5, 2.0);
-	speedSlider.setCentrePosition(5, 5);*/
-	volumeSlider.setValue(1.0);
-	//speedSlider.addListener(this);
-	//addAndMakeVisible(speedSlider);
+	speedSlider.setRange(0.5, 2.0);
+	speedSlider.setCentrePosition(5, 5);
+	speedSlider.setValue(1.0);
+	speedSlider.addListener(this);
+	addAndMakeVisible(speedSlider);
+
+
+	//label to show the speed 
+	speedLabel.setText("Speed", juce::dontSendNotification);
+	speedLabel.attachToComponent(&speedSlider, true);
+	addAndMakeVisible(speedLabel);
+
 }
-
-PlayerGUI::~PlayerGUI()
-{
-}
-
-
-
 
 
 //button clicking 
@@ -227,7 +229,12 @@ void PlayerGUI::sliderValueChanged(juce::Slider* slider)
 	if (slider == &volumeSlider)
 		playerAudio.setGain((float)slider->getValue());
 
+	if (slider == &speedSlider)
+	{
+		playerAudio.setPlaybackSpeed((float)slider->getValue());
+	}
+}
 
-	/*if (slider == &speedSlider)*/
-
+PlayerGUI::~PlayerGUI()
+{
 }

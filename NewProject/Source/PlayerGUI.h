@@ -42,6 +42,9 @@ private:
 	juce::TextButton endButton{ ">|" };
 	//mute
 	juce::TextButton muteButton{ "Mute" };
+	//speed slider
+	juce::Slider speedSlider;
+	juce::Label speedLabel;
 
 	//void loadTrack(const juce::File& file);
 
