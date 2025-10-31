@@ -1,6 +1,14 @@
 #pragma once							// PlayerAudio.h
 #include <JuceHeader.h>
 
+struct Marker
+{
+    double position;
+    juce::String name;
+
+    Marker(double pos, const juce::String& n) : position(pos), name(n) {}
+};
+
 class PlayerAudio
 {
 public:
@@ -30,10 +38,19 @@ public:
     void SaveSession();
     void LoadSession();
 
+	//Add markers functions & variables
+    void addMarker(double position, const juce::String& name);
+    void removeMarker(int index);
+    void clearMarkers();
+    std::vector<Marker>& getMarkers() { return markers; }
+    const std::vector<Marker>& getMarkers() const { return markers; }
+
 private:
     juce::AudioFormatManager formatManager;
     std::unique_ptr<juce::AudioFormatReaderSource> readerSource;
     juce::AudioTransportSource transportSource;
+
+    std::vector<Marker> markers;
 
     // JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PlayerAudio)
 };

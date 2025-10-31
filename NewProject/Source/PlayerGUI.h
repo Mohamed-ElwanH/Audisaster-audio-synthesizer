@@ -4,7 +4,8 @@
 
 class PlayerGUI : public juce::Component,
 	public juce::Button::Listener,
-	public juce::Slider::Listener
+	public juce::Slider::Listener,
+	public juce::ListBoxModel
 {
 public:
 	PlayerGUI();
@@ -20,6 +21,9 @@ public:
 
 	PlayerAudio& getAudioPlayer() { return playerAudio; }
 
+	int getNumRows() override;
+	void paintListBoxItem(int rowNumber, juce::Graphics& g, int width, int height, bool rowIsSelected) override;
+	void listBoxItemClicked(int row, const juce::MouseEvent& e) override;
 
 private:
 	PlayerAudio playerAudio;
@@ -29,6 +33,7 @@ private:
 	bool isLooping = false;
 	bool isMuted = false;
 	float savedVolume = 0.5f;
+	int markerCounter = 1;
 
 
 	//GUI elements intializations
@@ -45,6 +50,11 @@ private:
 	juce::TextButton muteButton{ "Mute" };
 	//markers
 	juce::TextButton AddMarker{ "Add Marker" };
+	juce::TextButton clearMarkersButton{ "Clear All" };  
+
+	juce::ListBox markerListBox; 
+	juce::Label markerLabel{ {}, "Markers:" };  
+
 
 	//void loadTrack(const juce::File& file);
 
@@ -53,6 +63,8 @@ private:
 	// Event handlers
 	void buttonClicked(juce::Button* button) override;
 	void sliderValueChanged(juce::Slider* slider) override;
+
+	juce::String formatTime(double seconds);
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PlayerGUI)
 		

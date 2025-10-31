@@ -23,9 +23,14 @@ void PlayerGUI::resized()
     loopButton.setBounds(20, y, 100, 40);
     muteButton.setBounds(130, y, 100, 40);
 	AddMarker.setBounds(240, y, 100, 40);
+	clearMarkersButton.setBounds(350, y, 100, 40);
     
 	//speedSlider.setBounds(250, y, getWidth() - 270, 30);
     volumeSlider.setBounds(20, 120, getWidth() - 40, 30);
+
+	//the list box for markers
+	markerLabel.setBounds(20, 160, 100, 20);
+	markerListBox.setBounds(20, 185, getWidth() - 40, 150);
 }
 
 
@@ -67,7 +72,7 @@ void PlayerGUI::paint(juce::Graphics& g)
 
 PlayerGUI::PlayerGUI()
 {
-	for (auto* btn : { &loadButton, &startButton , &stopButton , &fastForwardButton , &rewindButton , &muteButton , &loopButton, &restartButton, &endButton ,&AddMarker})
+	for (auto* btn : { &loadButton, &startButton , &stopButton , &fastForwardButton , &rewindButton , &muteButton , &loopButton, &restartButton, &endButton ,&AddMarker,&clearMarkersButton})
 	{
 		btn->addListener(this);
 		addAndMakeVisible(btn);
@@ -78,6 +83,11 @@ PlayerGUI::PlayerGUI()
 	volumeSlider.setValue(0.5);
 	volumeSlider.addListener(this);
 	addAndMakeVisible(volumeSlider);
+
+	markerListBox.setModel(this);
+	markerListBox.setColour(juce::ListBox::backgroundColourId, juce::Colours::darkgrey);
+	addAndMakeVisible(markerListBox);
+	addAndMakeVisible(markerLabel);
 
 	//Speed slider
 	/*speedSlider.setRange(0.5, 2.0);
@@ -117,6 +127,9 @@ void PlayerGUI::buttonClicked(juce::Button* button)
 				if (file.existsAsFile())
 				{
 					playerAudio.loadFile(file);
+					playerAudio.clearMarkers();  // Clear markers when loading new file
+					markerCounter = 1;
+					markerListBox.updateContent();
 				}
 			});
 
@@ -224,6 +237,15 @@ void PlayerGUI::buttonClicked(juce::Button* button)
 	if (button == &AddMarker)
 	{
 		double currentPosition = playerAudio.getCurrentPosition();
+		juce::String markerName = "Marker " + juce::String(markerCounter++);
+		playerAudio.addMarker(currentPosition, markerName);
+		markerListBox.updateContent();
+	}
+	if (button == &clearMarkersButton)
+	{
+		playerAudio.clearMarkers();
+		markerCounter = 1;
+		markerListBox.updateContent();
 	}
 }
 
@@ -235,4 +257,49 @@ void PlayerGUI::sliderValueChanged(juce::Slider* slider)
 
 	/*if (slider == &speedSlider)*/
 
+}
+int PlayerGUI::getNumRows()
+{
+	return playerAudio.getMarkers().size();
+}
+void PlayerGUI::paintListBoxItem(int rowNumber, juce::Graphics& g, int width, int height, bool rowIsSelected)
+{
+	if (rowIsSelected)
+		g.fillAll(juce::Colours::lightblue);
+	else
+		g.fillAll(juce::Colours::white);
+
+	g.setColour(juce::Colours::black);
+
+	const auto& markers = playerAudio.getMarkers();
+	if (rowNumber < markers.size())
+	{
+		const auto& marker = markers[rowNumber];
+		juce::String text = marker.name + " - " + formatTime(marker.position);
+		g.drawText(text, 5, 0, width - 10, height, juce::Justification::centredLeft, true);
+	}
+}
+
+void PlayerGUI::listBoxItemClicked(int row, const juce::MouseEvent& e)
+{
+	const auto& markers = playerAudio.getMarkers();
+	if (row < markers.size())
+	{
+		playerAudio.setPosition(markers[row].position);
+
+		// Start playing when clicking a marker
+		if (Paused)
+		{
+			playerAudio.start();
+			Paused = false;
+			startButton.setButtonText("||");
+			startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
+		}
+	}
+}
+juce::String PlayerGUI::formatTime(double seconds)
+{
+	int mins = (int)seconds / 60;
+	int secs = (int)seconds % 60;
+	return juce::String::formatted("%d:%02d", mins, secs);
 }

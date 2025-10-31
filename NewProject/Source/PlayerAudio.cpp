@@ -101,6 +101,7 @@ PlayerAudio::~PlayerAudio()
 	SaveSession();
 }
 
+//Last session Functions
 void PlayerAudio::SaveSession()
 {
 	juce::DynamicObject::Ptr session = new juce::DynamicObject();
@@ -138,4 +139,25 @@ void PlayerAudio::LoadSession()
 			}
 		}
 	}
+}
+
+//Add markers functions
+void PlayerAudio::addMarker(double position, const juce::String& name)
+{
+	markers.push_back(Marker(position, name));
+
+	std::sort(markers.begin(), markers.end(),[](const Marker& a, const Marker& b) { return a.position < b.position; });
+}
+
+void PlayerAudio::removeMarker(int index)
+{
+	if (index >= 0 && index < markers.size())
+	{
+		markers.erase(markers.begin() + index);
+	}
+}
+
+void PlayerAudio::clearMarkers()
+{
+	markers.clear();
 }
