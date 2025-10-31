@@ -149,14 +149,6 @@ void PlayerAudio::addMarker(double position, const juce::String& name)
 	std::sort(markers.begin(), markers.end(),[](const Marker& a, const Marker& b) { return a.position < b.position; });
 }
 
-void PlayerAudio::removeMarker(int index)
-{
-	if (index >= 0 && index < markers.size())
-	{
-		markers.erase(markers.begin() + index);
-	}
-}
-
 void PlayerAudio::clearMarkers()
 {
 	markers.clear();

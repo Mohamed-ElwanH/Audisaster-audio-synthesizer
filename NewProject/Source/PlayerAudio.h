@@ -40,7 +40,6 @@ public:
 
 	//Add markers functions & variables
     void addMarker(double position, const juce::String& name);
-    void removeMarker(int index);
     void clearMarkers();
     std::vector<Marker>& getMarkers() { return markers; }
     const std::vector<Marker>& getMarkers() const { return markers; }

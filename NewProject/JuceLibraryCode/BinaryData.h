@@ -9,7 +9,7 @@
 namespace BinaryData
 {
     extern const char*   LastSession_json;
-    const int            LastSession_jsonSize = 106;
+    const int            LastSession_jsonSize = 117;
 
     // Number of elements in the namedResourceList and originalFileNames arrays.
     const int namedResourceListSize = 1;
