@@ -22,6 +22,7 @@ void PlayerGUI::resized()
     y = 70;
     loopButton.setBounds(20, y, 100, 40);
     muteButton.setBounds(130, y, 100, 40);
+	AddMarker.setBounds(240, y, 100, 40);
     
 	//speedSlider.setBounds(250, y, getWidth() - 270, 30);
     volumeSlider.setBounds(20, 120, getWidth() - 40, 30);
@@ -66,7 +67,7 @@ void PlayerGUI::paint(juce::Graphics& g)
 
 PlayerGUI::PlayerGUI()
 {
-	for (auto* btn : { &loadButton, &startButton , &stopButton , &fastForwardButton , &rewindButton , &muteButton , &loopButton, &restartButton, &endButton })
+	for (auto* btn : { &loadButton, &startButton , &stopButton , &fastForwardButton , &rewindButton , &muteButton , &loopButton, &restartButton, &endButton ,&AddMarker})
 	{
 		btn->addListener(this);
 		addAndMakeVisible(btn);
@@ -219,6 +220,10 @@ void PlayerGUI::buttonClicked(juce::Button* button)
 			loopButton.setButtonText("Loop: Off");
 			loopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::grey);
 		}
+	}
+	if (button == &AddMarker)
+	{
+		double currentPosition = playerAudio.getCurrentPosition();
 	}
 }
 

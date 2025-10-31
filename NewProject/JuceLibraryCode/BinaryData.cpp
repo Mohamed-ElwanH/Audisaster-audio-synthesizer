@@ -12,11 +12,8 @@ namespace BinaryData
 //================== LastSession.json ==================
 static const unsigned char temp_binary_data_0[] =
 "{\r\n"
-"  \"LastFile\": \"C:\\\\Users\\\\yosef\\\\OneDrive\\\\Desktop\\\\\xd8\xa7\xd8\xb9\xd8\xb1\xd8\xb9\xd8\xb1\xd8\xb9\xd8\xb1\xd8\xb9\xd8\xb1\xd8\xb9\xd8\xb1.mp3\",\r\n"
-"  \"LastMuted\": false,\r\n"
-"  \"LastLooping\": false,\r\n"
-"  \"LastPosition\": 0.0,\r\n"
-"  \"LastVolume\": 1.0\r\n"
+"  \"LastFile\": \"C:\\\\Users\\\\yosef\\\\OneDrive\\\\Desktop\\\\Fuck.mp3\",\r\n"
+"  \"LastPosition\": 12.210041666666667\r\n"
 "}";
 
 const char* LastSession_json = (const char*) temp_binary_data_0;
@@ -33,7 +30,7 @@ const char* getNamedResource (const char* resourceNameUTF8, int& numBytes)
 
     switch (hash)
     {
-        case 0x6e514ac7:  numBytes = 179; return LastSession_json;
+        case 0x6e514ac7:  numBytes = 106; return LastSession_json;
         default: break;
     }
 

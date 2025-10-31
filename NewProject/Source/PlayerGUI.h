@@ -43,6 +43,8 @@ private:
 	juce::TextButton endButton{ ">|" };
 	//mute
 	juce::TextButton muteButton{ "Mute" };
+	//markers
+	juce::TextButton AddMarker{ "Add Marker" };
 
 	//void loadTrack(const juce::File& file);
 
