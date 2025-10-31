@@ -3,7 +3,13 @@
 #include "PlayerAudio.h"
 
 
-
+static juce::String formatTime(double seconds) //formats time in minutes and seconds
+{
+	int totalSeconds = static_cast<int>(seconds);
+	int minutes = totalSeconds / 60;
+	int secs = totalSeconds % 60;
+	return juce::String(minutes) + ":" + juce::String(secs).paddedLeft('0', 2);
+}
 
 
 //button intailizations 
@@ -25,6 +31,8 @@ void PlayerGUI::resized()
     
 	//speedSlider.setBounds(250, y, getWidth() - 270, 30);
     volumeSlider.setBounds(20, 120, getWidth() - 40, 30);
+	positionSlider.setBounds(20, 200, getWidth() - 40, 30);
+	timeLabel.setBounds(20, 230, 200, 20);
 }
 
 
@@ -49,6 +57,12 @@ void PlayerGUI::getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferToFi
 	{
 		playerAudio.setPosition(0.0);
 		playerAudio.start();
+	}
+	if (!isLooping && playerAudio.hasStreamFinished())
+	{
+		Paused = true;
+		startButton.setButtonText(">");
+		startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
 	}
 }
 
@@ -84,6 +98,44 @@ PlayerGUI::PlayerGUI()
 	volumeSlider.setValue(1.0);
 	//speedSlider.addListener(this);
 	//addAndMakeVisible(speedSlider);
+	addAndMakeVisible(positionSlider);
+	positionSlider.setRange(0.0, 1.0);
+	positionSlider.setSliderStyle(juce::Slider::LinearHorizontal);
+	positionSlider.setTextBoxStyle(juce::Slider::NoTextBox, true, 0, 0);
+	// when user drags slider (only if paused)
+	positionSlider.onValueChange = [this]()
+		{
+			double total = playerAudio.getLengthInSeconds();
+			if (total > 0.0 && positionSlider.isMouseButtonDown()) // only while dragging
+			{
+				double current = positionSlider.getValue() * total;
+				timeLabel.setText(
+					formatTime(current) + " / " + formatTime(total),
+					juce::dontSendNotification
+				);
+			}
+		};
+
+	// Actually seek when user releases the mouse
+	positionSlider.onDragEnd = [this]()
+		{
+			double total = playerAudio.getLengthInSeconds();
+			if (total > 0.0)
+			{
+				double newPos = positionSlider.getValue() * total;
+				playerAudio.setPosition(newPos);
+			}
+		};
+	
+	addAndMakeVisible(timeLabel);
+	timeLabel.setText("00 : 00", juce::dontSendNotification);
+	timeLabel.setJustificationType(juce::Justification::centred);
+	timeLabel.setColour(juce::Label::textColourId, juce::Colours::white);
+
+
+	// update slider every 0.1 sec
+	startTimer(100);
+
 }
 
 PlayerGUI::~PlayerGUI()
@@ -217,7 +269,7 @@ void PlayerGUI::buttonClicked(juce::Button* button)
 		else
 		{
 			loopButton.setButtonText("Loop: Off");
-			loopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::grey);
+			loopButton.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff323e44));
 		}
 	}
 }
@@ -228,6 +280,31 @@ void PlayerGUI::sliderValueChanged(juce::Slider* slider)
 		playerAudio.setGain((float)slider->getValue());
 
 
-	/*if (slider == &speedSlider)*/
+	
 
+	
+	
+
+
+
+
+
+}
+void PlayerGUI::timerCallback()
+{
+	double current = playerAudio.getCurrentPosition();
+	double total = playerAudio.getLengthInSeconds();
+
+	if (total > 0.0)
+	{
+		// Don’t fight the user while dragging
+		if (!positionSlider.isMouseButtonDown())
+		{
+			positionSlider.setValue(current / total, juce::dontSendNotification);
+			timeLabel.setText(
+				formatTime(current) + " / " + formatTime(total),
+				juce::dontSendNotification
+			);
+		}
+	}
 }

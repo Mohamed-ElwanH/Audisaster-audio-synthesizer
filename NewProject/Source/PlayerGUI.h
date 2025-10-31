@@ -4,7 +4,8 @@
 
 class PlayerGUI : public juce::Component,
 	public juce::Button::Listener,
-	public juce::Slider::Listener
+	public juce::Slider::Listener,
+	public juce::Timer
 {
 public:
 	PlayerGUI();
@@ -16,6 +17,9 @@ public:
 	void prepareToPlay(int samplesPerBlockExpected, double sampleRate);
 	void getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferToFill);
 	void releaseResources();
+	void timerCallback() override;
+
+	
 
 
 
@@ -24,7 +28,7 @@ private:
 	PlayerAudio playerAudio;
 
 
-	bool Paused = true;
+	bool Paused = false;
 	bool isLooping = false;
 	bool isMuted = false;
 	float savedVolume = 0.5f;
@@ -35,6 +39,9 @@ private:
 	juce::TextButton startButton{ "||" };
 	juce::TextButton stopButton{ "Stop" };
 	juce::Slider volumeSlider;
+
+	juce::Slider positionSlider;
+
 	juce::TextButton rewindButton{ "<< 10sec" };
 	juce::TextButton fastForwardButton{ ">> 10sec" };
 	juce::TextButton loopButton{ "Loop: Off" };
@@ -42,6 +49,9 @@ private:
 	juce::TextButton endButton{ ">|" };
 	//mute
 	juce::TextButton muteButton{ "Mute" };
+	juce::Label timeLabel;
+	
+	
 
 	//void loadTrack(const juce::File& file);
 

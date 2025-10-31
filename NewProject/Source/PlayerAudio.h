@@ -21,6 +21,8 @@ public:
     double getLengthInSeconds() const;
     //double getLength() const;
     bool hasStreamFinished() const;
+    bool isPlaying() const { return transportSource.isPlaying(); }
+
 
 
 
