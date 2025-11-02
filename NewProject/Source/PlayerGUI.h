@@ -25,16 +25,17 @@ public:
 	void paintListBoxItem(int rowNumber, juce::Graphics& g, int width, int height, bool rowIsSelected) override;
 	void listBoxItemClicked(int row, const juce::MouseEvent& e) override;
 
+	void playNextTrack();
+	void playPreviousTrack();
+	void loadTrack(int index);
 private:
 	PlayerAudio playerAudio;
-
 
 	bool Paused = true;
 	bool isLooping = false;
 	bool isMuted = false;
 	float savedVolume = 0.5f;
 	int markerCounter = 1;
-
 
 	//GUI elements intializations
 	juce::TextButton loadButton{ "Load Files" };
@@ -56,9 +57,15 @@ private:
 	juce::Label markerLabel{ {}, "Markers:" };  
 
 
+	juce::TextButton addButton{ "Add Track" };
+	juce::TextButton nextButton{ "Next" };
+	juce::TextButton prevButton{ "Previous" };
 	//void loadTrack(const juce::File& file);
 
 	std::unique_ptr<juce::FileChooser> fileChooser;
+
+	std::vector<juce::File> selectedFiles;
+	int currentTrackIndex = -1;
 
 	// Event handlers
 	void buttonClicked(juce::Button* button) override;
@@ -66,7 +73,9 @@ private:
 
 	juce::String formatTime(double seconds);
 
+	juce::Label songTitleLabel;
+	juce::Label artistLabel;
+	juce::Label formatLabel;
+	juce::Label playlistCountLabel;
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PlayerGUI)
-		
 };
-

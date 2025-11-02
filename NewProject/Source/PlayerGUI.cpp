@@ -5,7 +5,6 @@
 
 
 
-
 //button intailizations 
 void PlayerGUI::resized()
 {
@@ -17,11 +16,19 @@ void PlayerGUI::resized()
     fastForwardButton.setBounds(360, y, 80, 40);
     endButton.setBounds(450, y, 60, 40);
     stopButton.setBounds(520, y, 80, 40);
-    
+		
     
     y = 70;
     loopButton.setBounds(20, y, 100, 40);
     muteButton.setBounds(130, y, 100, 40);
+    addButton.setBounds(230, y, 100, 40);
+    prevButton.setBounds(330, y, 100, 40);
+    nextButton.setBounds(430, y, 100, 40);
+    songTitleLabel.setBounds(20, 160, getWidth() - 40, 25);
+    artistLabel.setBounds(20, 190, getWidth() - 40, 25);
+    formatLabel.setBounds(20, 220, getWidth() - 40, 25);
+    playlistCountLabel.setBounds(20, 250, getWidth() - 40, 25);
+	
 	AddMarker.setBounds(240, y, 100, 40);
 	clearMarkersButton.setBounds(350, y, 100, 40);
     
@@ -32,10 +39,53 @@ void PlayerGUI::resized()
 	markerLabel.setBounds(20, 160, 100, 20);
 	markerListBox.setBounds(20, 185, getWidth() - 40, 150);
 }
+void PlayerGUI::loadTrack(int index)
+{
+    if (index < 0 || index >= selectedFiles.size())
+        return;
+    currentTrackIndex = index;
+    const auto& file = selectedFiles[index];
+	
+    if (playerAudio.loadFile(file))
+    {
+        songTitleLabel.setText("Title: " + file.getFileNameWithoutExtension(),
+			juce::dontSendNotification);
+		
+        playlistCountLabel.setText(
+			"Track " + juce::String(currentTrackIndex + 1) +
+			" of " + juce::String(selectedFiles.size()),
+			juce::dontSendNotification);
+		
+        Paused = false;
+        startButton.setButtonText("||");
+        startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
+		
+        DBG("Loaded track " + juce::String(currentTrackIndex + 1) + ": " +
+		    file.getFileName());
+    }
 
+}
+void PlayerGUI::playNextTrack()
+{
+    if (selectedFiles.empty())
+        return;
+    int nextIndex = currentTrackIndex + 1;
+    if (nextIndex >= selectedFiles.size())
+        nextIndex = 0;
+    loadTrack(nextIndex);
+}
+void PlayerGUI::playPreviousTrack()
+{
+    if (PlayerGUI::selectedFiles.empty())
+        return;
 
-
-
+    int prevIndex = currentTrackIndex - 1;
+	
+    if (prevIndex < 0)
+        prevIndex = PlayerGUI::selectedFiles.size() - 1;
+	
+    loadTrack(prevIndex);
+}
 
 
 
@@ -56,6 +106,11 @@ void PlayerGUI::getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferToFi
 		playerAudio.setPosition(0.0);
 		playerAudio.start();
 	}
+    if (!isLooping && playerAudio.hasStreamFinished())
+    {
+        playNextTrack();	
+    }
+
 }
 
 void PlayerGUI::releaseResources()
@@ -72,7 +127,7 @@ void PlayerGUI::paint(juce::Graphics& g)
 
 PlayerGUI::PlayerGUI()
 {
-	for (auto* btn : { &loadButton, &startButton , &stopButton , &fastForwardButton , &rewindButton , &muteButton , &loopButton, &restartButton, &endButton ,&AddMarker,&clearMarkersButton})
+	for (auto* btn : { &loadButton, &startButton , &stopButton , &fastForwardButton , &rewindButton , &muteButton , &loopButton, &restartButton, &endButton, &addButton, &prevButton, &nextButton,&AddMarker,&clearMarkersButton })
 	{
 		btn->addListener(this);
 		addAndMakeVisible(btn);
@@ -95,6 +150,18 @@ PlayerGUI::PlayerGUI()
 	volumeSlider.setValue(1.0);
 	//speedSlider.addListener(this);
 	//addAndMakeVisible(speedSlider);
+	songTitleLabel.setText("Title: No file loaded", juce::dontSendNotification);
+	songTitleLabel.setFont(juce::Font(16.0f, juce::Font::bold));
+	addAndMakeVisible(songTitleLabel);
+
+	artistLabel.setText("Artist: ", juce::dontSendNotification);
+	addAndMakeVisible(artistLabel);
+
+	formatLabel.setText("Format: ", juce::dontSendNotification);
+	addAndMakeVisible(formatLabel);
+
+	playlistCountLabel.setText("Playlist: 0 tracks", juce::dontSendNotification);
+    addAndMakeVisible(playlistCountLabel);
 }
 
 PlayerGUI::~PlayerGUI()
@@ -120,24 +187,84 @@ void PlayerGUI::buttonClicked(juce::Button* button)
 			"*.wav;*.mp3");
 
 		fileChooser->launchAsync(
-			juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+			juce::FileBrowserComponent::openMode | 
+			juce::FileBrowserComponent::canSelectFiles |
+			juce::FileBrowserComponent::canSelectMultipleItems,
 			[this](const juce::FileChooser& fc)
 			{
-				auto file = fc.getResult();
-				if (file.existsAsFile())
+				auto files = fc.getResults();
+				selectedFiles.clear();  // Clear existing playlist
+				
+				for (const auto& file : files)
 				{
-					playerAudio.loadFile(file);
-					playerAudio.clearMarkers();  // Clear markers when loading new file
-					markerCounter = 1;
-					markerListBox.updateContent();
+					if (file.existsAsFile())
+					{
+						selectedFiles.push_back(file);
+                    playerAudio.clearMarkers(); // Clear markers when loading new file
+                    markerCounter = 1;
+                    markerListBox.updateContent();
+                }
 				}
-			});
+				
+				if (!selectedFiles.empty())
+				{
+					loadTrack(0);  // Load first track
+			
+					
+				}
+				
+				playlistCountLabel.setText(
+					"Playlist: " + juce::String(selectedFiles.size()) + " tracks",
+					juce::dontSendNotification);
+            Paused = false;
+            startButton.setButtonText("||");
+            startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);لالا
+        });
+      
+    }
+    if (button == &addButton)
+{
+    fileChooser = std::make_unique<juce::FileChooser>(
+        "Select audio files...",
+        juce::File{},
+        "*.wav;*.mp3",
+        true 
+    );
 
+    fileChooser->launchAsync(
+			juce::FileBrowserComponent::openMode |
+			juce::FileBrowserComponent::canSelectFiles |
+			juce::FileBrowserComponent::canSelectMultipleItems, [this]
+        (
+        const juce::FileChooser& fc)
+        {
+            auto files = fc.getResults();
+
+            for (auto& file : files)
+            {
+                if (file.existsAsFile())
+                    selectedFiles.push_back(file); 
+            }
+            playlistCountLabel.setText(
+					"Playlist: " + juce::String(selectedFiles.size()) + " tracks",
+					juce::dontSendNotification);
+				
+            DBG("Added " + juce::String(files.size()) + " file(s). Total: " +
+				    juce::String(selectedFiles.size()));
+        });
+}
+	if (button == &prevButton)
+	{
+		playPreviousTrack();
 	}
-
+	if (button == &nextButton)
+	{
+		playNextTrack();
+	}
 	if (button == &startButton)
 	{
-		Paused = !Paused;
+		Paused = !
+		Paused;
 
 		if (Paused)
 		{
@@ -231,7 +358,7 @@ void PlayerGUI::buttonClicked(juce::Button* button)
 		else
 		{
 			loopButton.setButtonText("Loop: Off");
-			loopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::grey);
+			loopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::darkgrey);
 		}
 	}
 	if (button == &AddMarker)

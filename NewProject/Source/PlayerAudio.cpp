@@ -1,6 +1,7 @@
 #include "PlayerAudio.h"
 #include "PlayerGUI.h"
-
+#include <fileref.h>
+#include <tag.h>
 
 void PlayerAudio::prepareToPlay(int samplesPerBlockExpected, double sampleRate)
 {
@@ -48,8 +49,8 @@ bool PlayerAudio::loadFile(const juce::File& file)
 			CurrentFile = file;
 			transportSource.start();
 			//Paused = false;
-			/*PlayerGUI::startButton.setButtonText("||");
-			PlayerGUI::startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);*/
+			//PlayerGUI::startButton.setButtonText("||");
+			//PlayerGUI::startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
 		}
 	}
 	return true;
@@ -89,8 +90,14 @@ double PlayerAudio::getLengthInSeconds() const
 
 bool PlayerAudio::hasStreamFinished() const
 {
-	return !transportSource.isPlaying();
+    return transportSource.hasStreamFinished(); 
 }
+
+bool PlayerAudio::isPlaying() const  
+{
+    return transportSource.isPlaying();
+}
+
 PlayerAudio::PlayerAudio()
 {
 	formatManager.registerBasicFormats();
