@@ -27,13 +27,11 @@ public:
 	void setPosition(double pos);
 	double getCurrentPosition() const;
 	double getLengthInSeconds() const;
-	
-	
-	
+
 	//double getLength() const;
 	bool hasStreamFinished() const;
 	bool isPlaying() const;
-	
+
 	//Last session Functions & Variables
 	juce::File CurrentFile;
 	double LastPosition = 0.0;
@@ -46,8 +44,7 @@ public:
 	void clearMarkers();
 	std::vector<Marker>& getMarkers() { return markers; }
 	const std::vector<Marker>& getMarkers() const { return markers; }
-	]
-	
+
 	// looping and pausing states
 	//bool isLooping = false;
 	//bool Paused = false;

@@ -6,6 +6,7 @@ class PlayerGUI : public juce::Component,
 	public juce::Button::Listener,
 	public juce::Slider::Listener,
 	public juce::ListBoxModel
+	//public juce::KeyListener
 {
 public:
 	PlayerGUI();
@@ -18,12 +19,13 @@ public:
 	void getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferToFill);
 	void releaseResources();
 
-
 	PlayerAudio& getAudioPlayer() { return playerAudio; }
 
 	int getNumRows() override;
 	void paintListBoxItem(int rowNumber, juce::Graphics& g, int width, int height, bool rowIsSelected) override;
 	void listBoxItemClicked(int row, const juce::MouseEvent& e) override;
+	//void deleteKeyPressed(int lastRowSelected) override;
+	//bool keyPressed(const juce::KeyPress& key, juce::Component* originatingComponent) override;
 
 	void playNextTrack();
 	void playPreviousTrack();
@@ -51,11 +53,10 @@ private:
 	juce::TextButton muteButton{ "Mute" };
 	//markers
 	juce::TextButton AddMarker{ "Add Marker" };
-	juce::TextButton clearMarkersButton{ "Clear All" };  
+	juce::TextButton clearMarkersButton{ "Clear All" };
 
-	juce::ListBox markerListBox; 
-	juce::Label markerLabel{ {}, "Markers:" };  
-
+	juce::ListBox markerListBox;
+	juce::Label markerLabel{ {}, "Markers:" };
 
 	juce::TextButton addButton{ "Add Track" };
 	juce::TextButton nextButton{ "Next" };

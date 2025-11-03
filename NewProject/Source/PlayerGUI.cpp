@@ -29,15 +29,15 @@ void PlayerGUI::resized()
     formatLabel.setBounds(20, 220, getWidth() - 40, 25);
     playlistCountLabel.setBounds(20, 250, getWidth() - 40, 25);
 	
-	AddMarker.setBounds(240, y, 100, 40);
-	clearMarkersButton.setBounds(350, y, 100, 40);
+	AddMarker.setBounds(530, y, 100, 40);
+	clearMarkersButton.setBounds(630, y, 100, 40);
     
 	//speedSlider.setBounds(250, y, getWidth() - 270, 30);
     volumeSlider.setBounds(20, 120, getWidth() - 40, 30);
 
 	//the list box for markers
-	markerLabel.setBounds(20, 160, 100, 20);
-	markerListBox.setBounds(20, 185, getWidth() - 40, 150);
+	markerLabel.setBounds(20, 300, 100, 20);
+	markerListBox.setBounds(20, 300, getWidth() - 40, 150);
 }
 void PlayerGUI::loadTrack(int index)
 {
@@ -194,15 +194,15 @@ void PlayerGUI::buttonClicked(juce::Button* button)
 			{
 				auto files = fc.getResults();
 				selectedFiles.clear();  // Clear existing playlist
-				
+				playerAudio.clearMarkers(); // Clear markers when loading new file
+                    markerCounter = 1;
+                    markerListBox.updateContent();
 				for (const auto& file : files)
 				{
 					if (file.existsAsFile())
 					{
 						selectedFiles.push_back(file);
-                    playerAudio.clearMarkers(); // Clear markers when loading new file
-                    markerCounter = 1;
-                    markerListBox.updateContent();
+                    
                 }
 				}
 				
@@ -218,7 +218,7 @@ void PlayerGUI::buttonClicked(juce::Button* button)
 					juce::dontSendNotification);
             Paused = false;
             startButton.setButtonText("||");
-            startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);لالا
+            startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
         });
       
     }

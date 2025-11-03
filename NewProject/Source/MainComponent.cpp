@@ -40,10 +40,3 @@ void MainComponent::releaseResources()
 {
 	player1.releaseResources();
 }
-
-
-
-
-
-
-
