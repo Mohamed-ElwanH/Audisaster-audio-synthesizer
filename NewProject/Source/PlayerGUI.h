@@ -7,8 +7,9 @@ class PlayerGUI : public juce::Component,
 	public juce::Slider::Listener,
 	public juce::ListBoxModel,
 	//public juce::KeyListener
-	public juce::ComboBox::Listener
+	public juce::ComboBox::Listener,
 
+	public juce::Timer
 {
 public:
 	PlayerGUI();
@@ -20,6 +21,7 @@ public:
 	void prepareToPlay(int samplesPerBlockExpected, double sampleRate);
 	void getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferToFill);
 	void releaseResources();
+	void timerCallback() override;
 
 	PlayerAudio& getAudioPlayer() { return playerAudio; }
 
@@ -47,6 +49,9 @@ private:
 	juce::TextButton startButton{ "||" };
 	juce::TextButton stopButton{ "Stop" };
 	juce::Slider volumeSlider;
+
+	juce::Slider positionSlider;
+
 	juce::TextButton rewindButton{ "<< 10sec" };
 	juce::TextButton fastForwardButton{ ">> 10sec" };
 	juce::TextButton loopButton{ "Loop: Off" };
@@ -57,6 +62,7 @@ private:
 	//markers
 	juce::TextButton AddMarker{ "Add Marker" };
 	juce::TextButton clearMarkersButton{ "Clear All" };
+	juce::Label timeLabel;
 
 	// Markers using ComboBox
 	juce::ComboBox markerComboBox;

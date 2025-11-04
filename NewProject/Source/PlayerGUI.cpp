@@ -3,6 +3,13 @@
 #include "PlayerAudio.h"
 
 
+//static juce::String formatTime(double seconds) //formats time in minutes and seconds
+//{
+//	int totalSeconds = static_cast<int>(seconds);
+//	int minutes = totalSeconds / 60;
+//	int secs = totalSeconds % 60;
+//	return juce::String(minutes) + ":" + juce::String(secs).paddedLeft('0', 2);
+//}
 
 
 //button intailizations 
@@ -44,6 +51,8 @@ void PlayerGUI::resized()
     playlistListBox.setBounds(20, 345, getWidth() - 40, 200);
     removeTrackButton.setBounds(20, 555, 120, 30);
     clearPlaylistButton.setBounds(150, 555, 120, 30);
+	positionSlider.setBounds(20, 200, getWidth() - 40, 30);
+	timeLabel.setBounds(20, 230, 200, 20);
 }
 void PlayerGUI::loadTrack(int index)
 {
@@ -211,7 +220,52 @@ PlayerGUI::PlayerGUI()
 
 	playlistCountLabel.setText("Playlist: 0 tracks", juce::dontSendNotification);
     addAndMakeVisible(playlistCountLabel);
+
+	
+	    playerAudio.LoadSession();
+
+	addAndMakeVisible(positionSlider);
+	positionSlider.setRange(0.0, 1.0);
+	positionSlider.setSliderStyle(juce::Slider::LinearHorizontal);
+	positionSlider.setTextBoxStyle(juce::Slider::NoTextBox, true, 0, 0);
+	// when user drags slider (only if paused)
+	positionSlider.onValueChange = [this]()
+		{
+			double total = playerAudio.getLengthInSeconds();
+			if (total > 0.0 && positionSlider.isMouseButtonDown()) // only while dragging
+			{
+				double current = positionSlider.getValue() * total;
+				timeLabel.setText(
+					formatTime(current) + " / " + formatTime(total),
+					juce::dontSendNotification
+				);
+			}
+		};
+
+	// Actually seek when user releases the mouse
+	positionSlider.onDragEnd = [this]()
+		{
+			double total = playerAudio.getLengthInSeconds();
+			if (total > 0.0)
+			{
+				double newPos = positionSlider.getValue() * total;
+				playerAudio.setPosition(newPos);
+			}
+		};
+	
+	addAndMakeVisible(timeLabel);
+	timeLabel.setText("00 : 00", juce::dontSendNotification);
+	timeLabel.setJustificationType(juce::Justification::centred);
+	timeLabel.setColour(juce::Label::textColourId, juce::Colours::white);
+
+
+	// update slider every 0.1 sec
+	startTimer(100);
+
+
 }
+	
+
 
 PlayerGUI::~PlayerGUI()
 {
@@ -225,36 +279,42 @@ playlistListBox.setModel(nullptr);
 //button clicking 
 void PlayerGUI::buttonClicked(juce::Button* button)
 {
-	if (button == &loadButton)
-	{
-		juce::FileChooser chooser("Select audio files...",
-			juce::File{},
-			"*.wav;*.mp3");
+    if (button ==  & loadButton)
+    {
+        juce::FileChooser
+        chooser("Select audio files...",
+			juce::File{
+        },
+        "*.wav;*.mp3");
 
-		fileChooser = std::make_unique<juce::FileChooser>(
+        fileChooser = std::make_unique < juce::FileChooser > (
 			"Select an audio file...",
-			juce::File{},
-			"*.wav;*.mp3");
+			juce::File{
+        },
+        "*.wav;*.mp3");
 
-		fileChooser->launchAsync(
-			juce::FileBrowserComponent::openMode | 
+        fileChooser -> launchAsync(
+			juce::FileBrowserComponent::openMode |
 			juce::FileBrowserComponent::canSelectFiles |
 			juce::FileBrowserComponent::canSelectMultipleItems,
-			[this](const juce::FileChooser& fc)
+[this]
+        (
+        const juce::FileChooser& fc)
 			{
-				auto files = fc.getResults();
-				selectedFiles.clear();  // Clear existing playlist
-				playerAudio.clearMarkers(); // Clear markers when loading new file
-                    markerCounter = 1;
-				updateMarkerComboBox();
-				for (const auto& file : files)
+            auto files = fc.getResults();
+            selectedFiles.clear(); // Clear existing playlist
+            playerAudio.clearMarkers(); // Clear markers when loading new file
+            markerCounter = 1;
+            updateMarkerComboBox();
+            for (
+                const auto& file : files)
 				{
-					if (file.existsAsFile())
-					{
-						selectedFiles.push_back(file);
+                if (file.existsAsFile())
+                {
+                    selectedFiles.push_back(file);
                     
                 }
-				}
+            }
             playlistListBox.updateContent();
             
             if (!selectedFiles.empty())
@@ -268,7 +328,7 @@ void PlayerGUI::buttonClicked(juce::Button* button)
             }
             
 				
-				playlistCountLabel.setText(
+            playlistCountLabel.setText(
 					"Playlist: " + juce::String(selectedFiles.size()) + " tracks",
 					juce::dontSendNotification);
             Paused = false;
@@ -277,29 +337,32 @@ void PlayerGUI::buttonClicked(juce::Button* button)
         });
       
     }
-    if (button == &addButton)
-{
-    fileChooser = std::make_unique<juce::FileChooser>(
+    if (button ==  & addButton)
+    {
+        fileChooser = std::make_unique < juce::FileChooser > (
         "Select audio files...",
-        juce::File{},
+        juce::File{
+        },
         "*.wav;*.mp3",
-        true 
+        true
     );
 
-    fileChooser->launchAsync(
+        fileChooser -> launchAsync(
 			juce::FileBrowserComponent::openMode |
 			juce::FileBrowserComponent::canSelectFiles |
 			juce::FileBrowserComponent::canSelectMultipleItems, [this]
+
         (
+
         const juce::FileChooser& fc)
         {
             auto files = fc.getResults();
-            int previousSize = selectedFiles.size(); 
+            int previousSize = selectedFiles.size();
 
-            for (auto& file : files)
+            for (auto & file: files)
             {
                 if (file.existsAsFile())
-                    selectedFiles.push_back(file); 
+                    selectedFiles.push_back(file);
             }
             playlistListBox.updateContent();
             
@@ -314,174 +377,171 @@ void PlayerGUI::buttonClicked(juce::Button* button)
             DBG("Added " + juce::String(files.size()) + " file(s). Total: " +
 				    juce::String(selectedFiles.size()));
         });
-}
-	if (button == &prevButton)
-	{
-		playPreviousTrack();
-	}
-	if (button == &nextButton)
-	{
-		playNextTrack();
-	}
-	if (button == &startButton)
-	{
-		Paused = !
+    }
+    if (button ==  & prevButton)
+    {
+        playPreviousTrack();
+    }
+    if (button ==  & nextButton)
+    {
+        playNextTrack();
+    }
+    if (button ==  & startButton)
+    {
+        Paused = !
 		Paused;
 
-		if (Paused)
-		{
-			startButton.setButtonText(">");
-			startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
-			playerAudio.stop();
+        if (Paused)
+        {
+            startButton.setButtonText(">");
+            startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
+            playerAudio.stop();
 
-		}
-		else
-		{
-			startButton.setButtonText("||");
-			startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
-			playerAudio.start();
-		}
-	}
+        }
+        else
+        {
+            startButton.setButtonText("||");
+            startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
+            playerAudio.start();
+        }
+    }
 
-	if (button == &stopButton)
-	{
-		playerAudio.stop();
-		playerAudio.setPosition(0.0);
-		Paused = true;
-		startButton.setButtonText(">");
-		startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
-	}
+    if (button ==  & stopButton)
+    {
+        playerAudio.stop();
+        playerAudio.setPosition(0.0);
+        Paused = true;
+        startButton.setButtonText(">");
+        startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
+    }
 
-	if (button == &fastForwardButton)
-	{
-		double position = playerAudio.getCurrentPosition();
-		position += 10.0;
-		playerAudio.setPosition(position);
-	}
-	if (button == &rewindButton)
-	{
-		double position = playerAudio.getCurrentPosition();
-		position += -10.0;
+    if (button ==  & fastForwardButton)
+    {
+        double position = playerAudio.getCurrentPosition();
+        position += 10.0;
+        playerAudio.setPosition(position);
+    }
+    if (button ==  & rewindButton)
+    {
+        double position = playerAudio.getCurrentPosition();
+        position += -10.0;
 
-		if (position <= 0.0)
-		{
-			position = 0.0;
-			playerAudio.setPosition(position);
-		}
-		else
-		{
-			playerAudio.setPosition(position);
-		}
-	}
-	if (button == &endButton)
-	{
-		playerAudio.setPosition(playerAudio.getLengthInSeconds());
-	}
+        if (position <= 0.0)
+        {
+            position = 0.0;
+            playerAudio.setPosition(position);
+        }
+        else
+        {
+            playerAudio.setPosition(position);
+        }
+    }
+    if (button ==  & endButton)
+    {
+        playerAudio.setPosition(playerAudio.getLengthInSeconds());
+    }
 
-	if (!isMuted)
-	{
-		savedVolume = (float)volumeSlider.getValue();
-	}
-	if (button == &muteButton)
-	{
+    if (!isMuted)
+    {
+        savedVolume = (float) volumeSlider.getValue();
+    }
+    if (button ==  & muteButton)
+    {
 
-		isMuted = !isMuted;
-		if (isMuted)
-		{
-			volumeSlider.setValue(0.0f);
-		}
-		if (!isMuted)
-		{
-			volumeSlider.setValue(savedVolume);
-		}
+        isMuted = !isMuted;
+        if (isMuted)
+        {
+            volumeSlider.setValue(0.0f);
+        }
+        if (!isMuted)
+        {
+            volumeSlider.setValue(savedVolume);
+        }
 
-	}
-	if (button == &restartButton)
-	{
-		playerAudio.setPosition(0.0);
-		playerAudio.start();
-		Paused = false;
-		startButton.setButtonText("||");
-		startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
+    }
+    if (button ==  & restartButton)
+    {
+        playerAudio.setPosition(0.0);
+        playerAudio.start();
+        Paused = false;
+        startButton.setButtonText("||");
+        startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
 
-	}
-	if (button == &loopButton)
-
-	{
+    }
+    if (button ==  & loopButton)
+    {
 		// toggle the loop state 
-		isLooping = !isLooping;
+        isLooping = !isLooping;
 
 		// update the button UI
-		if (isLooping)
-		{
-			loopButton.setButtonText("Loop: On");
-			loopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
-		}
-		else
-		{
-			loopButton.setButtonText("Loop: Off");
-			loopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::darkgrey);
-		}
-	}
-	if (button == &AddMarker)
-	{
+        if (isLooping)
+        {
+            loopButton.setButtonText("Loop: On");
+            loopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
+        }
+        else
+        {
+            loopButton.setButtonText("Loop: Off");
+            loopButton.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff323e44));
+        }
+    }
+    if (button ==  & AddMarker)
+    {
         double currentPosition = playerAudio.getCurrentPosition();
         juce::String markerName = "Marker " + juce::String(markerCounter++);
         playerAudio.addMarker(currentPosition, markerName);
         updateMarkerComboBox();
     }
-	if (button == &clearMarkersButton)
-	{
+    if (button ==  & clearMarkersButton)
+    {
         playerAudio.clearMarkers();
         markerCounter = 1;
         updateMarkerComboBox();
     }
-
-if (button == &removeTrackButton)
-	{
-int selectedRow = playlistListBox.getSelectedRow();
-		if (selectedRow >= 0 && selectedRow < selectedFiles.size())
-		{
-			selectedFiles.erase(selectedFiles.begin() + selectedRow);
+    if (button ==  & removeTrackButton)
+    {
+        int selectedRow = playlistListBox.getSelectedRow();
+        if (selectedRow >= 0 && selectedRow < selectedFiles.size())
+        {
+            selectedFiles.erase(selectedFiles.begin() + selectedRow);
 			
-			if (currentTrackIndex > selectedRow)
-				currentTrackIndex--;
-			else if (currentTrackIndex == selectedRow)
-			{
-				if (currentTrackIndex >= selectedFiles.size())
-					currentTrackIndex = selectedFiles.size() - 1;
+            if (currentTrackIndex > selectedRow)
+                currentTrackIndex--;
+            else if (currentTrackIndex == selectedRow)
+            {
+                if (currentTrackIndex >= selectedFiles.size())
+                    currentTrackIndex = selectedFiles.size() - 1;
 				
-				if (!selectedFiles.empty())
-					loadTrack(currentTrackIndex);
-				else
-				{
-					playerAudio.stop();
-					songTitleLabel.setText("Title: No file loaded", juce::dontSendNotification);
-				}
-			}
+                if (!selectedFiles.empty())
+                    loadTrack(currentTrackIndex);
+                else
+                {
+                    playerAudio.stop();
+                    songTitleLabel.setText("Title: No file loaded", juce::dontSendNotification);
+                }
+            }
 			
-			playlistListBox.updateContent();
-			playlistCountLabel.setText(
+            playlistListBox.updateContent();
+            playlistCountLabel.setText(
 				"Playlist: " + juce::String(selectedFiles.size()) + " tracks",
 				juce::dontSendNotification);
-		}
-	}
-	
-	if (button == &clearPlaylistButton)
-	{
-		selectedFiles.clear();
-		currentTrackIndex = -1;
-		playerAudio.stop();
-		playerAudio.clearMarkers();
-		markerCounter = 1;
-		updateMarkerComboBox();
-		playlistListBox.updateContent();
-		songTitleLabel.setText("Title: No file loaded", juce::dontSendNotification);
-		playlistCountLabel.setText("Playlist: 0 tracks", juce::dontSendNotification);
-		Paused = true;
-		startButton.setButtonText(">");
-		startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
-	}
+        }
+    }
+    if (button ==  & clearPlaylistButton)
+    {
+        selectedFiles.clear();
+        currentTrackIndex = -1;
+        playerAudio.stop();
+        playerAudio.clearMarkers();
+        markerCounter = 1;
+        updateMarkerComboBox();
+        playlistListBox.updateContent();
+        songTitleLabel.setText("Title: No file loaded", juce::dontSendNotification);
+        playlistCountLabel.setText("Playlist: 0 tracks", juce::dontSendNotification);
+        Paused = true;
+        startButton.setButtonText(">");
+        startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
+    }
 }
 void PlayerGUI::sliderValueChanged(juce::Slider* slider)
 	{
@@ -594,4 +654,24 @@ juce::String PlayerGUI::formatTime(double seconds)
 	int mins = (int)seconds / 60;
 	int secs = (int)seconds % 60;
 	return juce::String::formatted("%d:%02d", mins, secs);
+}
+
+
+void PlayerGUI::timerCallback()
+{
+	double current = playerAudio.getCurrentPosition();
+	double total = playerAudio.getLengthInSeconds();
+
+	if (total > 0.0)
+	{
+		// Don’t fight the user while dragging
+		if (!positionSlider.isMouseButtonDown())
+		{
+			positionSlider.setValue(current / total, juce::dontSendNotification);
+			timeLabel.setText(
+				formatTime(current) + " / " + formatTime(total),
+				juce::dontSendNotification
+			);
+		}
+	}
 }

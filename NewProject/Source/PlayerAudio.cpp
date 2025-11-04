@@ -119,13 +119,23 @@ void PlayerAudio::SaveSession()
 	juce::var json(session.get());
 	juce::String jsonString = juce::JSON::toString(json);
 
-	juce::File SaveFile("C:\\Users\\yosef\\OneDrive\\Desktop\\NewAss2\\audio-synthesizer\\NewProject\\Source\\LastSession.json");
-	SaveFile.replaceWithText(jsonString);
+    juce::File appDataDir = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory);
+    juce::File appFolder = appDataDir.getChildFile("AudioPlayer");
+    
+    // Create directory if it doesn't exist
+    if (!appFolder.exists())
+        appFolder.createDirectory();
+    
+    juce::File saveFile = appFolder.getChildFile("LastSession.json");
+    saveFile.replaceWithText(jsonString);
+    
+    DBG("Session saved to: " + saveFile.getFullPathName());
 }
 void PlayerAudio::LoadSession()
 {
-	juce::File loadFile("C:\\Users\\yosef\\OneDrive\\Desktop\\NewAss2\\audio-synthesizer\\NewProject\\Source\\LastSession.json");
-
+    juce::File appDataDir = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory);
+    juce::File appFolder = appDataDir.getChildFile("AudioPlayer");
+    juce::File loadFile = appFolder.getChildFile("LastSession.json");
 	if (loadFile.existsAsFile())
 	{
 		juce::var json = juce::JSON::parse(loadFile);
