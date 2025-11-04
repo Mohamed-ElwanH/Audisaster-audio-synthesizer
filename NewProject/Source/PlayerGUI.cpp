@@ -53,6 +53,7 @@ void PlayerGUI::resized()
     clearPlaylistButton.setBounds(150, 555, 120, 30);
 	positionSlider.setBounds(20, 200, getWidth() - 40, 30);
 	timeLabel.setBounds(20, 230, 200, 20);
+	segmentLoopButton.setBounds(250, y, 150, 40);
 }
 void PlayerGUI::loadTrack(int index)
 {
@@ -159,6 +160,46 @@ void PlayerGUI::releaseResources()
 void PlayerGUI::paint(juce::Graphics& g)
 {
 	g.fillAll(juce::Colours::transparentBlack);
+
+	if (isSegmentLooping)
+	{
+		auto sliderBounds = positionSlider.getBounds();
+		auto startX = sliderBounds.getX() + loopStartNorm * sliderBounds.getWidth();
+		auto endX = sliderBounds.getX() + loopEndNorm * sliderBounds.getWidth();
+
+		juce::Colour darkOverlay = juce::Colours::black.withAlpha(0.4f); //darken loop sarea 
+		g.setColour(darkOverlay);
+		g.fillRoundedRectangle(
+			juce::Rectangle<float>(startX, sliderBounds.getY(), endX - startX, sliderBounds.getHeight()),
+			6.0f // corner radius
+		);
+
+		
+		float markerWidth = 6.0f;
+		float markerCornerRadius = 3.0f;
+
+		// Start marker (A)
+		g.setColour(juce::Colours::black);
+		g.fillRoundedRectangle(
+			juce::Rectangle<float>(startX - markerWidth / 2, sliderBounds.getY(), markerWidth, sliderBounds.getHeight()),
+			markerCornerRadius
+		);
+
+		// End marker (B)
+		g.setColour(juce::Colours::black);
+		g.fillRoundedRectangle(
+			juce::Rectangle<float>(endX - markerWidth / 2, sliderBounds.getY(), markerWidth, sliderBounds.getHeight()),
+			markerCornerRadius
+		);
+
+		
+		
+		g.drawRoundedRectangle(
+			juce::Rectangle<float>(endX - markerWidth / 2, sliderBounds.getY(), markerWidth, sliderBounds.getHeight()),
+			markerCornerRadius,
+			1.5f
+		);
+	}
 }
 void PlayerGUI::updateUI()
 {
@@ -180,13 +221,16 @@ void PlayerGUI::updateUI()
     }
 }
 
+
 PlayerGUI::PlayerGUI()
 {
-	for (auto* btn : { &loadButton, &startButton , &stopButton , &fastForwardButton , &rewindButton , &muteButton , &loopButton, &restartButton, &endButton, &addButton, &prevButton, &nextButton,&AddMarker,&clearMarkersButton, &removeTrackButton, &clearPlaylistButton})
+	for (auto* btn : { &loadButton, &startButton , &stopButton , &fastForwardButton , &rewindButton , &muteButton , &loopButton, &restartButton, &endButton, &addButton, &prevButton, &nextButton,&AddMarker,&clearMarkersButton, &removeTrackButton, &clearPlaylistButton,&segmentLoopButton})
 	{
 		btn->addListener(this);
 		addAndMakeVisible(btn);
 	}
+	positionSlider.addMouseListener(this, true);
+
 
 	// Volume slider
 	volumeSlider.setRange(0.0, 1.0, 0.01);
@@ -543,6 +587,37 @@ void PlayerGUI::buttonClicked(juce::Button* button)
         startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
     }
 }
+		if (isLooping)
+		{
+			loopButton.setButtonText("Loop: On");
+			loopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
+		}
+		else
+		{
+			loopButton.setButtonText("Loop: Off");
+			loopButton.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff323e44));
+		}
+	}
+	if (button == &segmentLoopButton)
+	{
+		isSegmentLooping = !isSegmentLooping;
+
+		if (isSegmentLooping)
+		{
+			segmentLoopButton.setButtonText("Segment Loop: On");
+			segmentLoopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
+		}
+		else
+		{
+			segmentLoopButton.setButtonText("Segment Loop: Off");
+			segmentLoopButton.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff323e44));
+		}
+
+		repaint(); // update slider markers
+	}
+
+}
+
 void PlayerGUI::sliderValueChanged(juce::Slider* slider)
 	{
 	if (slider == &volumeSlider)
@@ -674,4 +749,50 @@ void PlayerGUI::timerCallback()
 			);
 		}
 	}
+	if (isSegmentLooping)
+	{
+		double currentNorm = playerAudio.getCurrentPosition() / playerAudio.getLengthInSeconds();
+
+		if (currentNorm >= loopEndNorm && loopEndNorm > loopStartNorm)
+		{
+			double newPos = loopStartNorm * playerAudio.getLengthInSeconds();
+			playerAudio.setPosition(newPos);
+		}
+	}
+
 }
+void PlayerGUI::mouseDown(const juce::MouseEvent& event)
+{
+	if (!isSegmentLooping) return; // don't react unless segment loop is active
+
+	auto sliderBounds = positionSlider.getBounds();
+	auto mouseX = event.position.x - sliderBounds.getX();
+	auto norm = juce::jlimit(0.0, 1.0, mouseX / (double)sliderBounds.getWidth());
+
+	if (std::abs(norm - loopStartNorm) < 0.03)
+		isDraggingLoopStart = true;
+	else if (std::abs(norm - loopEndNorm) < 0.03)
+		isDraggingLoopEnd = true;
+}
+
+void PlayerGUI::mouseDrag(const juce::MouseEvent& event)
+{
+	if (!isDraggingLoopStart && !isDraggingLoopEnd)
+		return;
+
+	auto sliderBounds = positionSlider.getBounds();
+	auto mouseX = event.position.x - sliderBounds.getX();
+	auto norm = juce::jlimit(0.0, 1.0, mouseX / (double)sliderBounds.getWidth());
+
+	if (isDraggingLoopStart)
+		loopStartNorm = juce::jlimit(0.0, loopEndNorm - 0.01, norm); // keep A < B
+	else if (isDraggingLoopEnd)
+		loopEndNorm = juce::jlimit(loopStartNorm + 0.01, 1.0, norm);
+}
+
+void PlayerGUI::mouseUp(const juce::MouseEvent&)
+{
+	isDraggingLoopStart = false;
+	isDraggingLoopEnd = false;
+}
+

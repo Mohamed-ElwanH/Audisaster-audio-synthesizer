@@ -8,8 +8,8 @@ class PlayerGUI : public juce::Component,
 	public juce::ListBoxModel,
 	//public juce::KeyListener
 	public juce::ComboBox::Listener,
-
-	public juce::Timer
+	public juce::Timer ,
+	public juce::MouseListener
 {
 public:
 	PlayerGUI();
@@ -22,6 +22,9 @@ public:
 	void getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferToFill);
 	void releaseResources();
 	void timerCallback() override;
+	void mouseDown(const juce::MouseEvent& event) override;
+	void mouseDrag(const juce::MouseEvent& event) override;
+	void mouseUp(const juce::MouseEvent& event) override;
 
 	PlayerAudio& getAudioPlayer() { return playerAudio; }
 
@@ -42,6 +45,14 @@ private:
 	bool isLooping = false;
 	bool isMuted = false;
 	float savedVolume = 0.5f;
+	double loopStartNorm = 0.0;  
+	double loopEndNorm = 1.0;   
+	bool isDraggingLoopStart = false;
+	bool isDraggingLoopEnd = false;
+	bool isSegmentLooping = false;
+	
+
+
 	int markerCounter = 1;
 
 	//GUI elements intializations
@@ -57,6 +68,7 @@ private:
 	juce::TextButton loopButton{ "Loop: Off" };
 	juce::TextButton restartButton{ "|<" };
 	juce::TextButton endButton{ ">|" };
+	juce::TextButton segmentLoopButton{ "Segment Loop: Off" };
 	//mute
 	juce::TextButton muteButton{ "Mute" };
 	//markers
