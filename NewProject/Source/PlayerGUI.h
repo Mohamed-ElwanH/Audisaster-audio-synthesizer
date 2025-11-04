@@ -5,8 +5,10 @@
 class PlayerGUI : public juce::Component,
 	public juce::Button::Listener,
 	public juce::Slider::Listener,
-	public juce::ListBoxModel
+	public juce::ListBoxModel,
 	//public juce::KeyListener
+	public juce::ComboBox::Listener
+
 {
 public:
 	PlayerGUI();
@@ -23,13 +25,14 @@ public:
 
 	int getNumRows() override;
 	void paintListBoxItem(int rowNumber, juce::Graphics& g, int width, int height, bool rowIsSelected) override;
+	void listBoxItemDoubleClicked(int row, const juce::MouseEvent& e) override;
 	void listBoxItemClicked(int row, const juce::MouseEvent& e) override;
-	//void deleteKeyPressed(int lastRowSelected) override;
-	//bool keyPressed(const juce::KeyPress& key, juce::Component* originatingComponent) override;
-
+	void deleteKeyPressed(int lastRowSelected) override;
+	void updateUI();
 	void playNextTrack();
 	void playPreviousTrack();
 	void loadTrack(int index);
+	void updateMarkerComboBox();
 private:
 	PlayerAudio playerAudio;
 
@@ -55,13 +58,19 @@ private:
 	juce::TextButton AddMarker{ "Add Marker" };
 	juce::TextButton clearMarkersButton{ "Clear All" };
 
-	juce::ListBox markerListBox;
-	juce::Label markerLabel{ {}, "Markers:" };
+	// Markers using ComboBox
+	juce::ComboBox markerComboBox;
+	juce::Label markerLabel{ {}, "Jump to Marker:" };
+
+	// Playlist components using ListBox
+	juce::ListBox playlistListBox;
+	juce::Label playlistLabel{ {}, "Playlist:" };
+	juce::TextButton removeTrackButton{ "Remove Track" };
+	juce::TextButton clearPlaylistButton{ "Clear Playlist" };
 
 	juce::TextButton addButton{ "Add Track" };
 	juce::TextButton nextButton{ "Next" };
 	juce::TextButton prevButton{ "Previous" };
-	//void loadTrack(const juce::File& file);
 
 	std::unique_ptr<juce::FileChooser> fileChooser;
 
@@ -71,6 +80,7 @@ private:
 	// Event handlers
 	void buttonClicked(juce::Button* button) override;
 	void sliderValueChanged(juce::Slider* slider) override;
+	void comboBoxChanged(juce::ComboBox* comboBoxThatHasChanged) override;
 
 	juce::String formatTime(double seconds);
 

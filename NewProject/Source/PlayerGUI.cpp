@@ -35,9 +35,15 @@ void PlayerGUI::resized()
 	//speedSlider.setBounds(250, y, getWidth() - 270, 30);
     volumeSlider.setBounds(20, 120, getWidth() - 40, 30);
 
-	//the list box for markers
-	markerLabel.setBounds(20, 300, 100, 20);
-	markerListBox.setBounds(20, 300, getWidth() - 40, 150);
+	// Markers section - ComboBox
+    markerLabel.setBounds(20, 280, 120, 20);
+    markerComboBox.setBounds(145, 280, 200, 25);
+
+	// Playlist section - ListBox
+    playlistLabel.setBounds(20, 320, 100, 20);
+    playlistListBox.setBounds(20, 345, getWidth() - 40, 200);
+    removeTrackButton.setBounds(20, 555, 120, 30);
+    clearPlaylistButton.setBounds(150, 555, 120, 30);
 }
 void PlayerGUI::loadTrack(int index)
 {
@@ -51,11 +57,13 @@ void PlayerGUI::loadTrack(int index)
         songTitleLabel.setText("Title: " + file.getFileNameWithoutExtension(),
 			juce::dontSendNotification);
 		
+        playlistListBox.updateContent();
+        playlistListBox.repaint();
+        
         playlistCountLabel.setText(
-			"Track " + juce::String(currentTrackIndex + 1) +
-			" of " + juce::String(selectedFiles.size()),
-			juce::dontSendNotification);
-		
+            "Playlist: " + juce::String(selectedFiles.size()) + " tracks | Current: " +
+            juce::String(currentTrackIndex + 1) + " of " + juce::String(selectedFiles.size()),
+            juce::dontSendNotification);
         Paused = false;
         startButton.setButtonText("||");
         startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
@@ -82,12 +90,32 @@ void PlayerGUI::playPreviousTrack()
     int prevIndex = currentTrackIndex - 1;
 	
     if (prevIndex < 0)
-        prevIndex = PlayerGUI::selectedFiles.size() - 1;
+        prevIndex =  selectedFiles.size() - 1;
 	
     loadTrack(prevIndex);
 }
 
-
+void PlayerGUI::updateMarkerComboBox()
+{
+	markerComboBox.clear();
+	const auto& markers = playerAudio.getMarkers();
+	
+	if (markers.empty())
+	{
+        markerComboBox.setText("No markers"); 
+        markerComboBox.setText("Jump to marker...");
+    }
+	else
+	{
+		markerComboBox.setEnabled(true);
+		for (int i = 0; i < markers.size(); ++i)
+		{
+			juce::String itemText = markers[i].name + " - " + formatTime(markers[i].position);
+			markerComboBox.addItem(itemText, i + 1);
+		}
+	}
+	markerComboBox.setSelectedId(0);
+}
 
 
 
@@ -123,11 +151,29 @@ void PlayerGUI::paint(juce::Graphics& g)
 {
 	g.fillAll(juce::Colours::transparentBlack);
 }
-
+void PlayerGUI::updateUI()
+{
+    playlistListBox.updateContent();
+    playlistListBox.repaint();
+    updateMarkerComboBox();
+    
+    if (!selectedFiles.empty() && currentTrackIndex >= 0)
+    {
+        playlistCountLabel.setText(
+            "Playlist: " + juce::String(selectedFiles.size()) + " tracks | Current: " +
+            juce::String(currentTrackIndex + 1) + " of " + juce::String(selectedFiles.size()),
+            juce::dontSendNotification);
+    }
+    else
+    {
+        playlistCountLabel.setText("Playlist: " + juce::String(selectedFiles.size()) + " tracks",
+            juce::dontSendNotification);
+    }
+}
 
 PlayerGUI::PlayerGUI()
 {
-	for (auto* btn : { &loadButton, &startButton , &stopButton , &fastForwardButton , &rewindButton , &muteButton , &loopButton, &restartButton, &endButton, &addButton, &prevButton, &nextButton,&AddMarker,&clearMarkersButton })
+	for (auto* btn : { &loadButton, &startButton , &stopButton , &fastForwardButton , &rewindButton , &muteButton , &loopButton, &restartButton, &endButton, &addButton, &prevButton, &nextButton,&AddMarker,&clearMarkersButton, &removeTrackButton, &clearPlaylistButton})
 	{
 		btn->addListener(this);
 		addAndMakeVisible(btn);
@@ -138,27 +184,30 @@ PlayerGUI::PlayerGUI()
 	volumeSlider.setValue(0.5);
 	volumeSlider.addListener(this);
 	addAndMakeVisible(volumeSlider);
-
-	markerListBox.setModel(this);
-	markerListBox.setColour(juce::ListBox::backgroundColourId, juce::Colours::darkgrey);
-	addAndMakeVisible(markerListBox);
+	volumeSlider.setValue(1.0);
+// Marker ComboBox
+	markerComboBox.addListener(this);
+	markerComboBox.setText("No markers"); 
+	markerComboBox.setEnabled(false);
+	addAndMakeVisible(markerComboBox);
 	addAndMakeVisible(markerLabel);
 
-	//Speed slider
-	/*speedSlider.setRange(0.5, 2.0);
-	speedSlider.setCentrePosition(5, 5);*/
-	volumeSlider.setValue(1.0);
-	//speedSlider.addListener(this);
-	//addAndMakeVisible(speedSlider);
+	// Playlist ListBox
+	playlistListBox.setModel(this);
+	playlistListBox.setColour(juce::ListBox::backgroundColourId, juce::Colours::darkgrey);
+	playlistListBox.setRowHeight(25);
+	addAndMakeVisible(playlistListBox);
+	addAndMakeVisible(playlistLabel);
+
 	songTitleLabel.setText("Title: No file loaded", juce::dontSendNotification);
 	songTitleLabel.setFont(juce::Font(16.0f, juce::Font::bold));
 	addAndMakeVisible(songTitleLabel);
 
-	artistLabel.setText("Artist: ", juce::dontSendNotification);
-	addAndMakeVisible(artistLabel);
+	 artistLabel.setText("Artist: Unknown", juce::dontSendNotification); 
+    addAndMakeVisible(artistLabel);
 
-	formatLabel.setText("Format: ", juce::dontSendNotification);
-	addAndMakeVisible(formatLabel);
+    formatLabel.setText("Format: None", juce::dontSendNotification); 
+    addAndMakeVisible(formatLabel);
 
 	playlistCountLabel.setText("Playlist: 0 tracks", juce::dontSendNotification);
     addAndMakeVisible(playlistCountLabel);
@@ -166,6 +215,7 @@ PlayerGUI::PlayerGUI()
 
 PlayerGUI::~PlayerGUI()
 {
+playlistListBox.setModel(nullptr);
 }
 
 
@@ -196,7 +246,7 @@ void PlayerGUI::buttonClicked(juce::Button* button)
 				selectedFiles.clear();  // Clear existing playlist
 				playerAudio.clearMarkers(); // Clear markers when loading new file
                     markerCounter = 1;
-                    markerListBox.updateContent();
+				updateMarkerComboBox();
 				for (const auto& file : files)
 				{
 					if (file.existsAsFile())
@@ -205,13 +255,18 @@ void PlayerGUI::buttonClicked(juce::Button* button)
                     
                 }
 				}
-				
-				if (!selectedFiles.empty())
-				{
-					loadTrack(0);  // Load first track
-			
-					
-				}
+            playlistListBox.updateContent();
+            
+            if (!selectedFiles.empty())
+            {
+                loadTrack(0);
+            }
+            else
+            {
+                playlistCountLabel.setText("Playlist: 0 tracks", juce::dontSendNotification);
+                songTitleLabel.setText("Title: No file loaded", juce::dontSendNotification);
+            }
+            
 				
 				playlistCountLabel.setText(
 					"Playlist: " + juce::String(selectedFiles.size()) + " tracks",
@@ -239,11 +294,18 @@ void PlayerGUI::buttonClicked(juce::Button* button)
         const juce::FileChooser& fc)
         {
             auto files = fc.getResults();
+            int previousSize = selectedFiles.size(); 
 
             for (auto& file : files)
             {
                 if (file.existsAsFile())
                     selectedFiles.push_back(file); 
+            }
+            playlistListBox.updateContent();
+            
+            if (previousSize == 0 && !selectedFiles.empty())
+            {
+                loadTrack(0);
             }
             playlistCountLabel.setText(
 					"Playlist: " + juce::String(selectedFiles.size()) + " tracks",
@@ -363,21 +425,66 @@ void PlayerGUI::buttonClicked(juce::Button* button)
 	}
 	if (button == &AddMarker)
 	{
-		double currentPosition = playerAudio.getCurrentPosition();
-		juce::String markerName = "Marker " + juce::String(markerCounter++);
-		playerAudio.addMarker(currentPosition, markerName);
-		markerListBox.updateContent();
-	}
+        double currentPosition = playerAudio.getCurrentPosition();
+        juce::String markerName = "Marker " + juce::String(markerCounter++);
+        playerAudio.addMarker(currentPosition, markerName);
+        updateMarkerComboBox();
+    }
 	if (button == &clearMarkersButton)
 	{
+        playerAudio.clearMarkers();
+        markerCounter = 1;
+        updateMarkerComboBox();
+    }
+
+if (button == &removeTrackButton)
+	{
+int selectedRow = playlistListBox.getSelectedRow();
+		if (selectedRow >= 0 && selectedRow < selectedFiles.size())
+		{
+			selectedFiles.erase(selectedFiles.begin() + selectedRow);
+			
+			if (currentTrackIndex > selectedRow)
+				currentTrackIndex--;
+			else if (currentTrackIndex == selectedRow)
+			{
+				if (currentTrackIndex >= selectedFiles.size())
+					currentTrackIndex = selectedFiles.size() - 1;
+				
+				if (!selectedFiles.empty())
+					loadTrack(currentTrackIndex);
+				else
+				{
+					playerAudio.stop();
+					songTitleLabel.setText("Title: No file loaded", juce::dontSendNotification);
+				}
+			}
+			
+			playlistListBox.updateContent();
+			playlistCountLabel.setText(
+				"Playlist: " + juce::String(selectedFiles.size()) + " tracks",
+				juce::dontSendNotification);
+		}
+	}
+	
+	if (button == &clearPlaylistButton)
+	{
+		selectedFiles.clear();
+		currentTrackIndex = -1;
+		playerAudio.stop();
 		playerAudio.clearMarkers();
 		markerCounter = 1;
-		markerListBox.updateContent();
+		updateMarkerComboBox();
+		playlistListBox.updateContent();
+		songTitleLabel.setText("Title: No file loaded", juce::dontSendNotification);
+		playlistCountLabel.setText("Playlist: 0 tracks", juce::dontSendNotification);
+		Paused = true;
+		startButton.setButtonText(">");
+		startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
 	}
 }
-
 void PlayerGUI::sliderValueChanged(juce::Slider* slider)
-{
+	{
 	if (slider == &volumeSlider)
 		playerAudio.setGain((float)slider->getValue());
 
@@ -385,45 +492,103 @@ void PlayerGUI::sliderValueChanged(juce::Slider* slider)
 	/*if (slider == &speedSlider)*/
 
 }
+void PlayerGUI::comboBoxChanged(juce::ComboBox* comboBoxThatHasChanged)
+{
+    if (comboBoxThatHasChanged ==  & markerComboBox)
+    {
+        int selectedId = markerComboBox.getSelectedId();
+        if (selectedId > 0)
+        {
+            const auto& markers = playerAudio.getMarkers();
+            int markerIndex = selectedId - 1;
+			
+            if (markerIndex < markers.size())
+            {
+                playerAudio.setPosition(markers[markerIndex].position);
+				
+                if (Paused)
+                {
+                    playerAudio.start();
+                    Paused = false;
+                    startButton.setButtonText("||");
+                    startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
+                }
+                if (markerComboBox.getSelectedId() != 0)
+                {
+                
+                    juce::MessageManager::callAsync([this](){
+                        markerComboBox.setSelectedId(0, juce::dontSendNotification);
+                    });
+                }
+
+            }
+        }
+    }
+}
+// ListBoxModel implementation for playlist
 int PlayerGUI::getNumRows()
 {
-	return playerAudio.getMarkers().size();
+    return selectedFiles.size();
 }
+
 void PlayerGUI::paintListBoxItem(int rowNumber, juce::Graphics& g, int width, int height, bool rowIsSelected)
 {
-	if (rowIsSelected)
-		g.fillAll(juce::Colours::lightblue);
-	else
-		g.fillAll(juce::Colours::white);
+    if (rowNumber == currentTrackIndex)
+        g.fillAll(juce::Colours::lightgreen); // Currently playing = green
+    else if (rowIsSelected)
+        g.fillAll(juce::Colours::lightblue); // Selected = blue
+    else
+        g.fillAll(juce::Colours::white);
 
-	g.setColour(juce::Colours::black);
+    g.setColour(juce::Colours::black);
 
-	const auto& markers = playerAudio.getMarkers();
-	if (rowNumber < markers.size())
-	{
-		const auto& marker = markers[rowNumber];
-		juce::String text = marker.name + " - " + formatTime(marker.position);
-		g.drawText(text, 5, 0, width - 10, height, juce::Justification::centredLeft, true);
-	}
+    if (rowNumber < selectedFiles.size())
+    {
+        juce::String trackNumber = juce::String(rowNumber + 1) + ". ";
+        juce::String fileName = selectedFiles[rowNumber].getFileNameWithoutExtension();
+        juce::String text = trackNumber + fileName;
+		
+        g.drawText(text, 5, 0, width - 10, height, juce::Justification::centredLeft, true);
+    }
 }
 
-void PlayerGUI::listBoxItemClicked(int row, const juce::MouseEvent& e)
+void PlayerGUI::listBoxItemClicked(int row, const juce::MouseEvent&)
 {
-	const auto& markers = playerAudio.getMarkers();
-	if (row < markers.size())
-	{
-		playerAudio.setPosition(markers[row].position);
-
-		// Start playing when clicking a marker
-		if (Paused)
-		{
-			playerAudio.start();
-			Paused = false;
-			startButton.setButtonText("||");
-			startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
-		}
-	}
 }
+
+void PlayerGUI::listBoxItemDoubleClicked(int row, const juce::MouseEvent&)  
+{
+    if
+    (row >= 0 && row < selectedFiles.size())
+    {
+        loadTrack(row);
+    }
+}
+
+void PlayerGUI::deleteKeyPressed(int lastRowSelected)
+{
+    if (lastRowSelected >= 0 && lastRowSelected < selectedFiles.size())
+    {
+        selectedFiles.erase(selectedFiles.begin() + lastRowSelected);
+		
+        if (currentTrackIndex > lastRowSelected)
+            currentTrackIndex--;
+        else if (currentTrackIndex == lastRowSelected)
+        {
+            if (currentTrackIndex >= selectedFiles.size())
+                currentTrackIndex = selectedFiles.size() - 1;
+			
+            if (!selectedFiles.empty())
+                loadTrack(currentTrackIndex);
+        }
+		
+        playlistListBox.updateContent();
+        playlistCountLabel.setText(
+			"Playlist: " + juce::String(selectedFiles.size()) + " tracks",
+			juce::dontSendNotification);
+    }
+}
+
 juce::String PlayerGUI::formatTime(double seconds)
 {
 	int mins = (int)seconds / 60;
