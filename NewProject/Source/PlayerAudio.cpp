@@ -107,6 +107,10 @@ PlayerAudio::~PlayerAudio()
 {
 	SaveSession();
 }
+float PlayerAudio::getCurrentGain() const
+{
+	return transportSource.getGain();
+}
 
 //Last session Functions
 void PlayerAudio::SaveSession()
@@ -119,23 +123,23 @@ void PlayerAudio::SaveSession()
 	juce::var json(session.get());
 	juce::String jsonString = juce::JSON::toString(json);
 
-    juce::File appDataDir = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory);
-    juce::File appFolder = appDataDir.getChildFile("AudioPlayer");
-    
-    // Create directory if it doesn't exist
-    if (!appFolder.exists())
-        appFolder.createDirectory();
-    
-    juce::File saveFile = appFolder.getChildFile("LastSession.json");
-    saveFile.replaceWithText(jsonString);
-    
-    DBG("Session saved to: " + saveFile.getFullPathName());
+	juce::File appDataDir = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory);
+	juce::File appFolder = appDataDir.getChildFile("AudioPlayer");
+
+	if (!appFolder.exists())
+		appFolder.createDirectory();
+
+	juce::File saveFile = appFolder.getChildFile(sessionFileName);
+	saveFile.replaceWithText(jsonString);
+
+	DBG("Session saved to: " + saveFile.getFullPathName());
 }
 void PlayerAudio::LoadSession()
 {
-    juce::File appDataDir = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory);
-    juce::File appFolder = appDataDir.getChildFile("AudioPlayer");
-    juce::File loadFile = appFolder.getChildFile("LastSession.json");
+	juce::File appDataDir = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory);
+	juce::File appFolder = appDataDir.getChildFile("AudioPlayer");
+	juce::File loadFile = appFolder.getChildFile(sessionFileName);  // CHANGED: Use member variable
+
 	if (loadFile.existsAsFile())
 	{
 		juce::var json = juce::JSON::parse(loadFile);
@@ -152,7 +156,7 @@ void PlayerAudio::LoadSession()
 				{
 					this->loadFile(file);
 					transportSource.setPosition(lastPosition);
-                }
+				}
 			}
 		}
 	}

@@ -4,7 +4,6 @@
 
 class PlayerGUI : public juce::Component,
 	public juce::Button::Listener,
-	public juce::Slider::Listener,
 	public juce::ListBoxModel,
 	//public juce::KeyListener
 	public juce::ComboBox::Listener,
@@ -110,7 +109,6 @@ private:
 
 	// Event handlers
 	void buttonClicked(juce::Button* button) override;
-	void sliderValueChanged(juce::Slider* slider) override;
 	void comboBoxChanged(juce::ComboBox* comboBoxThatHasChanged) override;
 
 	juce::String formatTime(double seconds);

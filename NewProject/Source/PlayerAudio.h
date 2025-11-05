@@ -27,6 +27,7 @@ public:
 	void setPosition(double pos);
 	double getCurrentPosition() const;
 	double getLengthInSeconds() const;
+	float getCurrentGain() const;
 
 	//double getLength() const;
 	bool hasStreamFinished() const;
@@ -47,12 +48,17 @@ public:
 	//bool isLooping = false;
 	//bool Paused = false;
 
+	void setSessionFileName(const juce::String& fileName) { sessionFileName = fileName; }
+	juce::String getSessionFileName() const { return sessionFileName; }
+
 private:
 	juce::AudioFormatManager formatManager;
 	std::unique_ptr<juce::AudioFormatReaderSource> readerSource;
 	juce::AudioTransportSource transportSource;
 
 	std::vector<Marker> markers;
+
+	juce::String sessionFileName = "LastSession.json";
 
 	// JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PlayerAudio)
 };
