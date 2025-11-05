@@ -27,6 +27,7 @@ public:
 	void setPosition(double pos);
 	double getCurrentPosition() const;
 	double getLengthInSeconds() const;
+	    void setPlaybackSpeed(double speed);
 
 	//double getLength() const;
 	bool hasStreamFinished() const;
@@ -47,10 +48,13 @@ public:
 	//bool isLooping = false;
 	//bool Paused = false;
 
+
+
 private:
-	juce::AudioFormatManager formatManager;
-	std::unique_ptr<juce::AudioFormatReaderSource> readerSource;
-	juce::AudioTransportSource transportSource;
+    juce::AudioFormatManager formatManager;
+    std::unique_ptr<juce::AudioFormatReaderSource> readerSource;
+    std::unique_ptr<juce::ResamplingAudioSource> resamplingSource;  
+    juce::AudioTransportSource transportSource;
 
 	std::vector<Marker> markers;
 

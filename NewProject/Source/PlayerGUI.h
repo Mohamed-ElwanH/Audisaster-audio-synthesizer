@@ -98,12 +98,21 @@ private:
 	juce::Label playlistLabel{ {}, "Playlist:" };
 	/*juce::TextButton removeTrackButton{ "Remove Track" };
 	juce::TextButton clearPlaylistButton{ "Clear Playlist" };
-
+	juce::Slider speedSlider;
+	juce::Label speedLabel;
 	juce::TextButton addButton{ "Add Track" };
 	juce::TextButton nextButton{ "Next" };
 	juce::TextButton prevButton{ "Previous" };*/
-
+	//void loadTrack(const juce::File& file);
 	std::unique_ptr<juce::FileChooser> fileChooser;
+
+	//for the waveform
+	std::vector<float> waveformData;
+	juce::Rectangle<int> waveformBounds;
+
+	//helper functions for waveform
+	void LoadWaveform(const juce::File& file);
+	void DrawWaveform(juce::Graphics& graph);
 
 	std::vector<juce::File> selectedFiles;
 	int currentTrackIndex = -1;
