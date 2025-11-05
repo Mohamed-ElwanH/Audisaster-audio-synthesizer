@@ -2,6 +2,9 @@
 
 <Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="NewProject\Icons">
+      <UniqueIdentifier>{81622C17-EF41-3DBB-B5C8-C53FB4B95D19}</UniqueIdentifier>
+    </Filter>
     <Filter Include="NewProject\Source">
       <UniqueIdentifier>{CBA2DCCD-1D2C-5CB2-5048-C7D8353D0443}</UniqueIdentifier>
     </Filter>
@@ -7433,6 +7436,63 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\..\Resource\Icons\A-B-loop.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
+    <None Include="..\..\Resource\Icons\arrow-left.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
+    <None Include="..\..\Resource\Icons\arrow-right.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
+    <None Include="..\..\Resource\Icons\bookmark-plus.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
+    <None Include="..\..\Resource\Icons\bookmark-x.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
+    <None Include="..\..\Resource\Icons\brush-cleaning.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
+    <None Include="..\..\Resource\Icons\fast-backward.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
+    <None Include="..\..\Resource\Icons\fast-forward.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
+    <None Include="..\..\Resource\Icons\file-plus.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
+    <None Include="..\..\Resource\Icons\list-plus.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
+    <None Include="..\..\Resource\Icons\pause.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
+    <None Include="..\..\Resource\Icons\play.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
+    <None Include="..\..\Resource\Icons\repeat.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
+    <None Include="..\..\Resource\Icons\skip-back.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
+    <None Include="..\..\Resource\Icons\skip-forward.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
+    <None Include="..\..\Resource\Icons\square.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
+    <None Include="..\..\Resource\Icons\trash-2.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
+    <None Include="..\..\Resource\Icons\volume-2.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
+    <None Include="..\..\Resource\Icons\volume-off.png">
+      <Filter>NewProject\Icons</Filter>
+    </None>
     <None Include="..\..\Source\LastSession.json">
       <Filter>NewProject\Source</Filter>
     </None>

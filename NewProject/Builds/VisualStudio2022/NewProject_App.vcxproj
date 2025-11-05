@@ -4155,6 +4155,25 @@
     <ClInclude Include="..\..\JuceLibraryCode\JuceHeader.h"/>
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\..\Resource\Icons\A-B-loop.png"/>
+    <None Include="..\..\Resource\Icons\arrow-left.png"/>
+    <None Include="..\..\Resource\Icons\arrow-right.png"/>
+    <None Include="..\..\Resource\Icons\bookmark-plus.png"/>
+    <None Include="..\..\Resource\Icons\bookmark-x.png"/>
+    <None Include="..\..\Resource\Icons\brush-cleaning.png"/>
+    <None Include="..\..\Resource\Icons\fast-backward.png"/>
+    <None Include="..\..\Resource\Icons\fast-forward.png"/>
+    <None Include="..\..\Resource\Icons\file-plus.png"/>
+    <None Include="..\..\Resource\Icons\list-plus.png"/>
+    <None Include="..\..\Resource\Icons\pause.png"/>
+    <None Include="..\..\Resource\Icons\play.png"/>
+    <None Include="..\..\Resource\Icons\repeat.png"/>
+    <None Include="..\..\Resource\Icons\skip-back.png"/>
+    <None Include="..\..\Resource\Icons\skip-forward.png"/>
+    <None Include="..\..\Resource\Icons\square.png"/>
+    <None Include="..\..\Resource\Icons\trash-2.png"/>
+    <None Include="..\..\Resource\Icons\volume-2.png"/>
+    <None Include="..\..\Resource\Icons\volume-off.png"/>
     <None Include="..\..\Source\LastSession.json"/>
     <None Include="..\..\..\..\..\..\..\..\JUCE\modules\juce_audio_devices\native\oboe\src\common\README.md"/>
     <None Include="..\..\..\..\..\..\..\..\JUCE\modules\juce_audio_devices\native\oboe\src\flowgraph\resampler\README.md"/>

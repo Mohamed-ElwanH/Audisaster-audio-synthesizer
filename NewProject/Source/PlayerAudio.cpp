@@ -152,7 +152,7 @@ void PlayerAudio::LoadSession()
 				{
 					this->loadFile(file);
 					transportSource.setPosition(lastPosition);
-				}
+                }
 			}
 		}
 	}

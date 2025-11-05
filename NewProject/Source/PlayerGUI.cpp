@@ -15,45 +15,107 @@
 //button intailizations 
 void PlayerGUI::resized()
 {
-    int y = 20;
-    loadButton.setBounds(20, y, 100, 40);
-    restartButton.setBounds(130, y, 60, 40);
-    rewindButton.setBounds(200, y, 80, 40);
-    startButton.setBounds(290, y, 60, 40);
-    fastForwardButton.setBounds(360, y, 80, 40);
-    endButton.setBounds(450, y, 60, 40);
-    stopButton.setBounds(520, y, 80, 40);
-		
+    const int margin = 20;
+    const int buttonHeight = 40;
+    const int sliderHeight = 30;
+    const int labelHeight = 25;
+    const int smallButtonWidth = 60;
+    const int mediumButtonWidth = 80;
+    const int largeButtonWidth = 100;
+    const int extraLargeButtonWidth = 150;
     
-    y = 70;
-    loopButton.setBounds(20, y, 100, 40);
-    muteButton.setBounds(130, y, 100, 40);
-    addButton.setBounds(230, y, 100, 40);
-    prevButton.setBounds(330, y, 100, 40);
-    nextButton.setBounds(430, y, 100, 40);
-    songTitleLabel.setBounds(20, 160, getWidth() - 40, 25);
-    artistLabel.setBounds(20, 190, getWidth() - 40, 25);
-    formatLabel.setBounds(20, 220, getWidth() - 40, 25);
-    playlistCountLabel.setBounds(20, 250, getWidth() - 40, 25);
-	
-	AddMarker.setBounds(530, y, 100, 40);
-	clearMarkersButton.setBounds(630, y, 100, 40);
+    int x = margin;
+    int y = margin;
+    int availableWidth = getWidth() - (2 * margin);
+
+    // Top row - Transport controls
+    loadButton.setBounds(x, y, largeButtonWidth, buttonHeight);
+    x += largeButtonWidth + 10;
     
-	//speedSlider.setBounds(250, y, getWidth() - 270, 30);
-    volumeSlider.setBounds(20, 120, getWidth() - 40, 30);
+    restartButton.setBounds(x, y, smallButtonWidth, buttonHeight);
+    x += smallButtonWidth + 10;
+    
+    rewindButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
+    x += mediumButtonWidth + 10;
+    
+    startButton.setBounds(x, y, smallButtonWidth, buttonHeight);
+    x += smallButtonWidth + 10;
+    
+    fastForwardButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
+    x += mediumButtonWidth + 10;
+    
+    endButton.setBounds(x, y, smallButtonWidth, buttonHeight);
+    x += smallButtonWidth + 10;
+    
+    stopButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
 
-	// Markers section - ComboBox
-    markerLabel.setBounds(20, 280, 120, 20);
-    markerComboBox.setBounds(145, 280, 200, 25);
+    // Second row - Feature buttons
+    y += buttonHeight + 10;
+    x = margin;
+    
+    loopButton.setBounds(x, y, largeButtonWidth, buttonHeight);
+    x += largeButtonWidth + 10;
+    
+    muteButton.setBounds(x, y, largeButtonWidth, buttonHeight);
+    x += largeButtonWidth + 10;
+    
+    addButton.setBounds(x, y, largeButtonWidth, buttonHeight);
+    x += largeButtonWidth + 10;
+    
+    prevButton.setBounds(x, y, largeButtonWidth, buttonHeight);
+    x += largeButtonWidth + 10;
+    
+    nextButton.setBounds(x, y, largeButtonWidth, buttonHeight);
+    x += largeButtonWidth + 10;
+    
+    segmentLoopButton.setBounds(x, y, extraLargeButtonWidth, buttonHeight);
+    x += extraLargeButtonWidth + 10;
+    
+    AddMarker.setBounds(x, y, largeButtonWidth, buttonHeight);
+    x += largeButtonWidth + 10;
+    
+    clearMarkersButton.setBounds(x, y, largeButtonWidth, buttonHeight);
 
-	// Playlist section - ListBox
-    playlistLabel.setBounds(20, 320, 100, 20);
-    playlistListBox.setBounds(20, 345, getWidth() - 40, 200);
-    removeTrackButton.setBounds(20, 555, 120, 30);
-    clearPlaylistButton.setBounds(150, 555, 120, 30);
-	positionSlider.setBounds(20, 200, getWidth() - 40, 30);
-	timeLabel.setBounds(20, 230, 200, 20);
-	segmentLoopButton.setBounds(250, y, 150, 40);
+    // Volume slider
+    y += buttonHeight + 15;
+    volumeSlider.setBounds(20, 80, 40, getHeight() - 160);
+
+    // Position slider and time display
+    y += sliderHeight + 15;
+    positionSlider.setBounds(margin, y, availableWidth, sliderHeight);
+    
+    y += sliderHeight + 5;
+    timeLabel.setBounds(margin, y, 200, 20);
+
+    // Song information labels
+    y += 25;
+    songTitleLabel.setBounds(margin, y, availableWidth, labelHeight);
+    
+    y += labelHeight + 5;
+    artistLabel.setBounds(margin, y, availableWidth, labelHeight);
+    
+    y += labelHeight + 5;
+    formatLabel.setBounds(margin, y, availableWidth, labelHeight);
+    
+    y += labelHeight + 5;
+    playlistCountLabel.setBounds(margin, y, availableWidth, labelHeight);
+
+    // Markers section
+    y += labelHeight + 15;
+    markerLabel.setBounds(margin, y, 120, 20);
+    markerComboBox.setBounds(margin + 125, y, 200, 25);
+
+    // Playlist section
+    y += 30;
+    playlistLabel.setBounds(margin, y, 100, 20);
+    
+    y += 25;
+    int playlistHeight = 200;
+    playlistListBox.setBounds(margin, y, availableWidth, playlistHeight);
+    
+    y += playlistHeight + 10;
+    removeTrackButton.setBounds(margin, y, 120, 30);
+    clearPlaylistButton.setBounds(margin + 130, y, 120, 30);
 }
 void PlayerGUI::loadTrack(int index)
 {
@@ -75,8 +137,8 @@ void PlayerGUI::loadTrack(int index)
             juce::String(currentTrackIndex + 1) + " of " + juce::String(selectedFiles.size()),
             juce::dontSendNotification);
         Paused = false;
-        startButton.setButtonText("||");
-        startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
+        startButton.setImages(icons["pause"].get());
+
 		
         DBG("Loaded track " + juce::String(currentTrackIndex + 1) + ": " +
 		    file.getFileName());
@@ -201,6 +263,30 @@ void PlayerGUI::paint(juce::Graphics& g)
 		);
 	}
 }
+std::unique_ptr<juce::Drawable> PlayerGUI::loadIcon(const juce::String& filename)
+{
+   juce::File iconFile("C:/Icons/" + filename);
+    
+    DBG("Looking for icon at: " + iconFile.getFullPathName());
+    
+    if (iconFile.existsAsFile())
+    {
+        DBG("Found: " + filename);
+        auto drawable = juce::Drawable::createFromImageFile(iconFile);
+        
+        if (drawable)
+        {
+            drawable->replaceColour(juce::Colours::black, juce::Colours::white);
+            return drawable;
+        }
+    }
+    
+    DBG("Icon not found: " + iconFile.getFullPathName());
+    return nullptr;
+    }
+    
+    
+
 void PlayerGUI::updateUI()
 {
     playlistListBox.updateContent();
@@ -230,14 +316,134 @@ PlayerGUI::PlayerGUI()
 		addAndMakeVisible(btn);
 	}
 	positionSlider.addMouseListener(this, true);
+    icons["play"] = loadIcon("play.png");
+    icons["pause"] = loadIcon("pause.png");
+    icons["next"] = loadIcon("arrow-right.png");
+    icons["prev"] = loadIcon("arrow-left.png");
+    icons["stop"] = loadIcon("square.png");
+    icons["load"] = loadIcon("file-plus.png");
+    icons["add"] = loadIcon("list-plus.png");
+    icons["rewind"] = loadIcon("fast-backward.png");
+    icons["forward"] = loadIcon("fast-forward.png");
+    icons["loop"] = loadIcon("repeat.png");
+    icons["mute"] = loadIcon("volume-off.png");
+    icons["volume"] = loadIcon("volume-2.png");
+    icons["marker"] = loadIcon("bookmark-plus.png");
+    icons["trash"] = loadIcon("trash-2.png");
+    icons["restart"] = loadIcon("skip-back.png");
+    icons["end"] = loadIcon("skip-forward.png");
+    icons["segment"] = loadIcon("A-B-loop.png");
+    //icons["playlist"] = loadIcon("list.png");
+    icons["clear"] = loadIcon("brush-cleaning.png");
+    if (icons["play"]) 
+{
+    startButton.setImages(icons["play"].get());
+    startButton.setButtonText("");
+}
 
+if (icons["next"]) 
+{
+    nextButton.setImages(icons["next"].get());
+    nextButton.setButtonText("");
+}
 
+if (icons["prev"]) 
+{
+    prevButton.setImages(icons["prev"].get());
+    prevButton.setButtonText("");
+}
+
+if (icons["stop"]) 
+{
+    stopButton.setImages(icons["stop"].get());
+    stopButton.setButtonText("");
+}
+
+if (icons["load"]) 
+{
+    loadButton.setImages(icons["load"].get());
+    loadButton.setButtonText("");
+}
+
+if (icons["add"]) 
+{
+    addButton.setImages(icons["add"].get());
+    addButton.setButtonText("");
+}
+
+if (icons["rewind"]) 
+{
+    rewindButton.setImages(icons["rewind"].get());
+    rewindButton.setButtonText("");
+}
+
+if (icons["forward"]) 
+{
+    fastForwardButton.setImages(icons["forward"].get());
+    fastForwardButton.setButtonText("");
+}
+
+if (icons["loop"]) 
+{
+    loopButton.setImages(icons["loop"].get());
+    loopButton.setButtonText("");
+}
+
+if (icons["mute"]) 
+{
+    muteButton.setImages(icons["mute"].get());
+    muteButton.setButtonText("");
+}
+
+if (icons["marker"]) 
+{
+    AddMarker.setImages(icons["marker"].get());
+    AddMarker.setButtonText("");
+}
+
+if (icons["trash"]) 
+{
+    clearMarkersButton.setImages(icons["trash"].get());
+    clearMarkersButton.setButtonText("");
+}
+
+if (icons["restart"]) 
+{
+    restartButton.setImages(icons["restart"].get());
+    restartButton.setButtonText("");
+}
+
+if (icons["end"]) 
+{
+    endButton.setImages(icons["end"].get());
+    endButton.setButtonText("");
+}
+
+if (icons["segment"]) 
+{
+    segmentLoopButton.setImages(icons["segment"].get());
+    segmentLoopButton.setButtonText("");
+}
+
+if (icons["trash"]) 
+{
+    removeTrackButton.setImages(icons["trash"].get());
+    removeTrackButton.setButtonText("");
+}
+
+if (icons["clear"]) 
+{
+    clearPlaylistButton.setImages(icons["clear"].get());
+    clearPlaylistButton.setButtonText("");
+}
 	// Volume slider
 	volumeSlider.setRange(0.0, 1.0, 0.01);
 	volumeSlider.setValue(0.5);
 	volumeSlider.addListener(this);
 	addAndMakeVisible(volumeSlider);
 	volumeSlider.setValue(1.0);
+    volumeSlider.setSliderStyle(juce::Slider::LinearVertical);
+
 // Marker ComboBox
 	markerComboBox.addListener(this);
 	markerComboBox.setText("No markers"); 
@@ -326,6 +532,7 @@ void PlayerGUI::buttonClicked(juce::Button* button)
     if (button ==  & loadButton)
     {
         juce::FileChooser
+
         chooser("Select audio files...",
 			juce::File{
         },
@@ -342,7 +549,9 @@ void PlayerGUI::buttonClicked(juce::Button* button)
 			juce::FileBrowserComponent::canSelectFiles |
 			juce::FileBrowserComponent::canSelectMultipleItems,
 [this]
+
         (
+
         const juce::FileChooser& fc)
 			{
             auto files = fc.getResults();
@@ -351,6 +560,7 @@ void PlayerGUI::buttonClicked(juce::Button* button)
             markerCounter = 1;
             updateMarkerComboBox();
             for (
+
                 const auto& file : files)
 				{
                 if (file.existsAsFile())
@@ -432,20 +642,17 @@ void PlayerGUI::buttonClicked(juce::Button* button)
     }
     if (button ==  & startButton)
     {
-        Paused = !
-		Paused;
+        Paused = !Paused;
 
         if (Paused)
         {
-            startButton.setButtonText(">");
-            startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
+            startButton.setImages(icons["play"].get());
             playerAudio.stop();
 
         }
         else
         {
-            startButton.setButtonText("||");
-            startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
+            startButton.setImages(icons["pause"].get());
             playerAudio.start();
         }
     }
@@ -455,8 +662,8 @@ void PlayerGUI::buttonClicked(juce::Button* button)
         playerAudio.stop();
         playerAudio.setPosition(0.0);
         Paused = true;
-        startButton.setButtonText(">");
-        startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
+        startButton.setImages(icons["play"].get());
+
     }
 
     if (button ==  & fastForwardButton)
@@ -495,10 +702,12 @@ void PlayerGUI::buttonClicked(juce::Button* button)
         isMuted = !isMuted;
         if (isMuted)
         {
+            muteButton.setImages(icons["mute"].get());
             volumeSlider.setValue(0.0f);
         }
         if (!isMuted)
         {
+            muteButton.setImages(icons["volume"].get());
             volumeSlider.setValue(savedVolume);
         }
 
@@ -508,8 +717,8 @@ void PlayerGUI::buttonClicked(juce::Button* button)
         playerAudio.setPosition(0.0);
         playerAudio.start();
         Paused = false;
-        startButton.setButtonText("||");
-        startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
+        startButton.setImages(icons["pause"].get());
+
 
     }
     if (button ==  & loopButton)
@@ -583,40 +792,40 @@ void PlayerGUI::buttonClicked(juce::Button* button)
         songTitleLabel.setText("Title: No file loaded", juce::dontSendNotification);
         playlistCountLabel.setText("Playlist: 0 tracks", juce::dontSendNotification);
         Paused = true;
-        startButton.setButtonText(">");
-        startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
+        startButton.setImages(icons["play"].get());
+
+    }
+
+    if (isLooping)
+    {
+        loopButton.setButtonText("Loop: On");
+        loopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
+    }
+    else
+    {
+        loopButton.setButtonText("Loop: Off");
+        loopButton.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff323e44));
+    }
+	
+    if (button ==  & segmentLoopButton)
+    {
+        isSegmentLooping = !isSegmentLooping;
+
+        if (isSegmentLooping)
+        {
+            segmentLoopButton.setButtonText("Segment Loop: On");
+            segmentLoopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
+        }
+        else
+        {
+            segmentLoopButton.setButtonText("Segment Loop: Off");
+            segmentLoopButton.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff323e44));
+        }
+
+        repaint(); // update slider markers
     }
 }
-		if (isLooping)
-		{
-			loopButton.setButtonText("Loop: On");
-			loopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
-		}
-		else
-		{
-			loopButton.setButtonText("Loop: Off");
-			loopButton.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff323e44));
-		}
-	}
-	if (button == &segmentLoopButton)
-	{
-		isSegmentLooping = !isSegmentLooping;
-
-		if (isSegmentLooping)
-		{
-			segmentLoopButton.setButtonText("Segment Loop: On");
-			segmentLoopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
-		}
-		else
-		{
-			segmentLoopButton.setButtonText("Segment Loop: Off");
-			segmentLoopButton.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff323e44));
-		}
-
-		repaint(); // update slider markers
-	}
-
-}
+    
 
 void PlayerGUI::sliderValueChanged(juce::Slider* slider)
 	{

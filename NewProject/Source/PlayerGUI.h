@@ -8,7 +8,7 @@ class PlayerGUI : public juce::Component,
 	public juce::ListBoxModel,
 	//public juce::KeyListener
 	public juce::ComboBox::Listener,
-	public juce::Timer ,
+	public juce::Timer,
 	public juce::MouseListener
 {
 public:
@@ -45,35 +45,48 @@ private:
 	bool isLooping = false;
 	bool isMuted = false;
 	float savedVolume = 0.5f;
-	double loopStartNorm = 0.0;  
-	double loopEndNorm = 1.0;   
+	double loopStartNorm = 0.0;
+	double loopEndNorm = 1.0;
 	bool isDraggingLoopStart = false;
 	bool isDraggingLoopEnd = false;
 	bool isSegmentLooping = false;
-	
-
 
 	int markerCounter = 1;
 
 	//GUI elements intializations
-	juce::TextButton loadButton{ "Load Files" };
-	juce::TextButton startButton{ "||" };
-	juce::TextButton stopButton{ "Stop" };
+	juce::DrawableButton loadButton{ "Load Files", juce::DrawableButton::ImageFitted };
+	juce::DrawableButton startButton{ "Start", juce::DrawableButton::ImageFitted };
+	juce::DrawableButton stopButton{ "Stop", juce::DrawableButton::ImageFitted };
+	juce::DrawableButton rewindButton{ "Rewind", juce::DrawableButton::ImageFitted };
+	juce::DrawableButton fastForwardButton{ "Forward", juce::DrawableButton::ImageFitted };
+	juce::DrawableButton loopButton{ "Loop", juce::DrawableButton::ImageFitted };
+	juce::DrawableButton restartButton{ "Restart", juce::DrawableButton::ImageFitted };
+	juce::DrawableButton endButton{ "End", juce::DrawableButton::ImageFitted };
+	juce::DrawableButton segmentLoopButton{ "Segment", juce::DrawableButton::ImageFitted };
+	juce::DrawableButton muteButton{ "Mute", juce::DrawableButton::ImageFitted };
+	juce::DrawableButton AddMarker{ "Add Marker", juce::DrawableButton::ImageFitted };
+	juce::DrawableButton clearMarkersButton{ "Clear All", juce::DrawableButton::ImageFitted };
+	juce::DrawableButton removeTrackButton{ "Remove", juce::DrawableButton::ImageFitted };
+	juce::DrawableButton clearPlaylistButton{ "Clear", juce::DrawableButton::ImageFitted };
+	juce::DrawableButton addButton{ "Add Track", juce::DrawableButton::ImageFitted };
+	juce::DrawableButton nextButton{ "Next", juce::DrawableButton::ImageFitted };
+	juce::DrawableButton prevButton{ "Previous", juce::DrawableButton::ImageFitted };
+	//juce::DrawableButton togglePlaylistButton{ "Toggle", juce::DrawableButton::ImageFitted };
 	juce::Slider volumeSlider;
 
 	juce::Slider positionSlider;
 
-	juce::TextButton rewindButton{ "<< 10sec" };
+	/*juce::TextButton rewindButton{ "<< 10sec" };
 	juce::TextButton fastForwardButton{ ">> 10sec" };
 	juce::TextButton loopButton{ "Loop: Off" };
 	juce::TextButton restartButton{ "|<" };
 	juce::TextButton endButton{ ">|" };
-	juce::TextButton segmentLoopButton{ "Segment Loop: Off" };
+	juce::TextButton segmentLoopButton{ "Segment Loop: Off" };*/
 	//mute
-	juce::TextButton muteButton{ "Mute" };
+	/*juce::TextButton muteButton{ "Mute" };*/
 	//markers
-	juce::TextButton AddMarker{ "Add Marker" };
-	juce::TextButton clearMarkersButton{ "Clear All" };
+	/*juce::TextButton AddMarker{ "Add Marker" };
+	juce::TextButton clearMarkersButton{ "Clear All" };*/
 	juce::Label timeLabel;
 
 	// Markers using ComboBox
@@ -83,12 +96,12 @@ private:
 	// Playlist components using ListBox
 	juce::ListBox playlistListBox;
 	juce::Label playlistLabel{ {}, "Playlist:" };
-	juce::TextButton removeTrackButton{ "Remove Track" };
+	/*juce::TextButton removeTrackButton{ "Remove Track" };
 	juce::TextButton clearPlaylistButton{ "Clear Playlist" };
 
 	juce::TextButton addButton{ "Add Track" };
 	juce::TextButton nextButton{ "Next" };
-	juce::TextButton prevButton{ "Previous" };
+	juce::TextButton prevButton{ "Previous" };*/
 
 	std::unique_ptr<juce::FileChooser> fileChooser;
 
@@ -106,5 +119,7 @@ private:
 	juce::Label artistLabel;
 	juce::Label formatLabel;
 	juce::Label playlistCountLabel;
+	std::map<juce::String, std::unique_ptr<juce::Drawable>> icons;
+	std::unique_ptr<juce::Drawable> loadIcon(const juce::String& filename);
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PlayerGUI)
 };
