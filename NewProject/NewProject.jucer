@@ -3,7 +3,35 @@
 <JUCERPROJECT id="xcyZif" name="NewProject" projectType="guiapp" useAppConfig="0"
               addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1">
   <MAINGROUP id="hTLGQi" name="NewProject">
+    <GROUP id="{73B990B4-43E5-3FD1-F0C9-AF56507B3169}" name="Icons">
+      <FILE id="xeoMK9" name="A-B-loop.png" compile="0" resource="1" file="Resource/Icons/A-B-loop.png"/>
+      <FILE id="be5YcK" name="arrow-left.png" compile="0" resource="1" file="Resource/Icons/arrow-left.png"/>
+      <FILE id="wpi8km" name="arrow-right.png" compile="0" resource="1" file="Resource/Icons/arrow-right.png"/>
+      <FILE id="tdxvt9" name="bookmark-plus.png" compile="0" resource="1"
+            file="Resource/Icons/bookmark-plus.png"/>
+      <FILE id="MWWGbo" name="bookmark-x.png" compile="0" resource="1" file="Resource/Icons/bookmark-x.png"/>
+      <FILE id="ga89A5" name="brush-cleaning.png" compile="0" resource="1"
+            file="Resource/Icons/brush-cleaning.png"/>
+      <FILE id="ky65R4" name="fast-backward.png" compile="0" resource="1"
+            file="Resource/Icons/fast-backward.png"/>
+      <FILE id="LFD61W" name="fast-forward.png" compile="0" resource="1"
+            file="Resource/Icons/fast-forward.png"/>
+      <FILE id="yPdXQr" name="file-plus.png" compile="0" resource="1" file="Resource/Icons/file-plus.png"/>
+      <FILE id="yIz1ln" name="list-plus.png" compile="0" resource="1" file="Resource/Icons/list-plus.png"/>
+      <FILE id="aqP4qK" name="pause.png" compile="0" resource="1" file="Resource/Icons/pause.png"/>
+      <FILE id="MgPlTL" name="play.png" compile="0" resource="1" file="Resource/Icons/play.png"/>
+      <FILE id="aIuvAM" name="repeat.png" compile="0" resource="1" file="Resource/Icons/repeat.png"/>
+      <FILE id="pX29ql" name="skip-back.png" compile="0" resource="1" file="Resource/Icons/skip-back.png"/>
+      <FILE id="IRXBO3" name="skip-forward.png" compile="0" resource="1"
+            file="Resource/Icons/skip-forward.png"/>
+      <FILE id="qIZHmK" name="square.png" compile="0" resource="1" file="Resource/Icons/square.png"/>
+      <FILE id="qMMmPE" name="trash-2.png" compile="0" resource="1" file="Resource/Icons/trash-2.png"/>
+      <FILE id="WB3OxO" name="volume-2.png" compile="0" resource="1" file="Resource/Icons/volume-2.png"/>
+      <FILE id="TpWwdj" name="volume-off.png" compile="0" resource="1" file="Resource/Icons/volume-off.png"/>
+    </GROUP>
     <GROUP id="{FD8C73AA-C65C-70DA-7F5C-E41105FB4359}" name="Source">
+      <FILE id="cGpZD1" name="LastSession.json" compile="0" resource="1"
+            file="Source/LastSession.json"/>
       <FILE id="Qadh6c" name="PlayerAudio.cpp" compile="1" resource="0" file="Source/PlayerAudio.cpp"/>
       <FILE id="FAqxPz" name="PlayerAudio.h" compile="0" resource="0" file="Source/PlayerAudio.h"/>
       <FILE id="mnTq1v" name="PlayerGUI.cpp" compile="1" resource="0" file="Source/PlayerGUI.cpp"/>
@@ -29,10 +57,12 @@
   </MODULES>
   <JUCEOPTIONS JUCE_STRICT_REFCOUNTEDPOINTER="1"/>
   <EXPORTFORMATS>
-    <VS2022 targetFolder="Builds/VisualStudio2022">
+    <VS2022 targetFolder="Builds/VisualStudio2022" extraDefs="TAGLIB_STATIC">
       <CONFIGURATIONS>
-        <CONFIGURATION isDebug="1" name="Debug" targetName="NewProject"/>
-        <CONFIGURATION isDebug="0" name="Release" targetName="NewProject"/>
+        <CONFIGURATION isDebug="1" name="Debug" targetName="NewProject" headerPath="..\..\taglib\headers"
+                       libraryPath="..\..\taglib\lib"/>
+        <CONFIGURATION isDebug="0" name="Release" targetName="NewProject" headerPath="..\..\taglib\headers"
+                       libraryPath="..\..\taglib\lib"/>
       </CONFIGURATIONS>
       <MODULEPATHS>
         <MODULEPATH id="juce_core" path="../../../Juce/JUCE/modules"/>

@@ -1,6 +1,7 @@
 #include "PlayerAudio.h"
 #include "PlayerGUI.h"
-
+#include <fileref.h>
+#include <tag.h>
 
 void PlayerAudio::prepareToPlay(int samplesPerBlockExpected, double sampleRate)
 {
@@ -29,9 +30,12 @@ void PlayerAudio::getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferTo
 void PlayerAudio::releaseResources()
 {
     if (resamplingSource != nullptr)
+	{
         resamplingSource->releaseResources();
-
+	}
     transportSource.releaseResources();
+	SaveSession();
+	transportSource.releaseResources();
 }
 
 bool PlayerAudio::loadFile(const juce::File& file)
@@ -81,6 +85,17 @@ bool PlayerAudio::loadFile(const juce::File& file)
             // Step 8: Prepare resampling source
             resamplingSource->prepareToPlay(0, sampleRate);
 
+			// Attach safely
+			transportSource.setSource(readerSource.get(),
+				0,
+				nullptr,
+				reader->sampleRate);
+			CurrentFile = file;
+			transportSource.start();
+			//Paused = false;
+			//PlayerGUI::startButton.setButtonText("||");
+			//PlayerGUI::startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
+
             return true;
         }
     }
@@ -120,8 +135,14 @@ double PlayerAudio::getLengthInSeconds() const
 
 bool PlayerAudio::hasStreamFinished() const
 {
-	return !transportSource.isPlaying();
+    return transportSource.hasStreamFinished(); 
 }
+
+bool PlayerAudio::isPlaying() const  
+{
+    return transportSource.isPlaying();
+}
+
 PlayerAudio::PlayerAudio()
 {
 	formatManager.registerBasicFormats();
@@ -136,5 +157,72 @@ void PlayerAudio::setPlaybackSpeed(double speed)
 
 PlayerAudio::~PlayerAudio()
 {
+	SaveSession();
+}
+float PlayerAudio::getCurrentGain() const
+{
+	return transportSource.getGain();
+}
 
+//Last session Functions
+void PlayerAudio::SaveSession()
+{
+	juce::DynamicObject::Ptr session = new juce::DynamicObject();
+	LastPosition = getCurrentPosition();
+	session->setProperty("LastFile", CurrentFile.getFullPathName());
+	session->setProperty("LastPosition", LastPosition);
+
+	juce::var json(session.get());
+	juce::String jsonString = juce::JSON::toString(json);
+
+	juce::File appDataDir = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory);
+	juce::File appFolder = appDataDir.getChildFile("AudioPlayer");
+
+	if (!appFolder.exists())
+		appFolder.createDirectory();
+
+	juce::File saveFile = appFolder.getChildFile(sessionFileName);
+	saveFile.replaceWithText(jsonString);
+
+	DBG("Session saved to: " + saveFile.getFullPathName());
+}
+void PlayerAudio::LoadSession()
+{
+	juce::File appDataDir = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory);
+	juce::File appFolder = appDataDir.getChildFile("AudioPlayer");
+	juce::File loadFile = appFolder.getChildFile(sessionFileName);  // CHANGED: Use member variable
+
+	if (loadFile.existsAsFile())
+	{
+		juce::var json = juce::JSON::parse(loadFile);
+
+		if (json.isObject())
+		{
+			juce::String lastFilePath = json["LastFile"].toString();
+			double lastPosition = (double)json["LastPosition"];
+
+			if (lastFilePath.isNotEmpty())
+			{
+				juce::File file(lastFilePath);
+				if (file.existsAsFile())
+				{
+					this->loadFile(file);
+					transportSource.setPosition(lastPosition);
+				}
+			}
+		}
+	}
+}
+
+//Add markers functions
+void PlayerAudio::addMarker(double position, const juce::String& name)
+{
+	markers.push_back(Marker(position, name));
+
+	std::sort(markers.begin(), markers.end(),[](const Marker& a, const Marker& b) { return a.position < b.position; });
+}
+
+void PlayerAudio::clearMarkers()
+{
+	markers.clear();
 }
