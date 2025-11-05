@@ -92,7 +92,8 @@ private:
 	// Markers using ComboBox
 	juce::ComboBox markerComboBox;
 	juce::Label markerLabel{ {}, "Jump to Marker:" };
-
+	juce::Slider speedSlider;
+	juce::Label speedLabel;
 	// Playlist components using ListBox
 	juce::ListBox playlistListBox;
 	juce::Label playlistLabel{ {}, "Playlist:" };
@@ -102,8 +103,13 @@ private:
 	juce::TextButton addButton{ "Add Track" };
 	juce::TextButton nextButton{ "Next" };
 	juce::TextButton prevButton{ "Previous" };*/
-
-	std::unique_ptr<juce::FileChooser> fileChooser;
+	//for the waveform
+	std::vector<float> waveformData;
+	juce::Rectangle<int> waveformBounds;
+	//helper functions for waveform
+	void LoadWaveform(const juce::File& file);
+	void DrawWaveform(juce::Graphics& graph);
+	void timerCallback() override; //for update
 
 	std::vector<juce::File> selectedFiles;
 	int currentTrackIndex = -1;

@@ -30,6 +30,7 @@ public:
 
 	//double getLength() const;
 	bool hasStreamFinished() const;
+	    void setPlaybackSpeed(double speed);
 
 	bool isPlaying() const;
 
@@ -51,6 +52,7 @@ private:
 	juce::AudioFormatManager formatManager;
 	std::unique_ptr<juce::AudioFormatReaderSource> readerSource;
 	juce::AudioTransportSource transportSource;
+	    std::unique_ptr<juce::ResamplingAudioSource> resamplingSource;  
 
 	std::vector<Marker> markers;
 
