@@ -27,13 +27,10 @@ void PlayerGUI::resized()
     volumeSlider.setBounds(20, 120, getWidth() - 40, 30);
 
 	speedSlider.setBounds(70, 160, getWidth() - 90, 30);//Makes it stretch with the window width
+
+	//the area for the waveform
+	waveformBounds = juce::Rectangle<int>(20, 200, getWidth() - 40, 80); //get width so width would equal window width - 40 px
 }
-
-
-
-
-
-
 
 
 
@@ -63,6 +60,9 @@ void PlayerGUI::releaseResources()
 void PlayerGUI::paint(juce::Graphics& g)
 {
 	g.fillAll(juce::Colours::transparentBlack);
+
+	//so the wave form would be drawn
+	DrawWaveform(g);
 }
 
 
@@ -93,6 +93,8 @@ PlayerGUI::PlayerGUI()
 	speedLabel.attachToComponent(&speedSlider, true);
 	addAndMakeVisible(speedLabel);
 
+	startTimer(30); //update every 30 ms
+
 }
 
 
@@ -118,6 +120,8 @@ void PlayerGUI::buttonClicked(juce::Button* button)
 				if (file.existsAsFile())
 				{
 					playerAudio.loadFile(file);
+
+					LoadWaveform(file); //for the waveform
 				}
 			});
 
@@ -233,6 +237,116 @@ void PlayerGUI::sliderValueChanged(juce::Slider* slider)
 	{
 		playerAudio.setPlaybackSpeed((float)slider->getValue());
 	}
+}
+
+//to update the wav eform every frame
+void PlayerGUI::timerCallback()
+{
+	repaint(); //to update every 30ms
+}
+ //draw actual waveform
+void PlayerGUI::DrawWaveform(juce::Graphics& graph)
+{
+	if (waveformData.empty())
+	{
+		return;
+	}
+
+	//background
+	graph.setColour(juce::Colours::black);
+	graph.fillRect(waveformBounds);
+
+	//border around it 
+	graph.setColour(juce::Colours::skyblue);
+	graph.drawRect(waveformBounds, 1);
+
+	//draw the waveform
+	graph.setColour(juce::Colours::white);
+
+	int numSamples = (int)waveformData.size(); //break it to samples 
+	float width = (float)waveformBounds.getWidth();
+	float height = (float)waveformBounds.getHeight();
+	float centerY = waveformBounds.getY() + height / 2.0f;
+
+	juce::Path waveformPath;//for line drawing
+	bool atFirsPoint = true;
+
+	//draw each point
+	for (int i = 0; i < numSamples; i++)
+	{
+		float x = waveformBounds.getX() + (i / (float)numSamples) * width; //calc horizontal position for each waveform
+		/*what prcnt are we through the waveform?
+		 *width to convert it to px*/
+
+
+		float y = centerY - waveformData[i] * (height / 2.0f) * 0.9f;
+		/*calc the vertical pos and scale it to half the box height*/
+
+		if (atFirsPoint)
+		{
+			waveformPath.startNewSubPath(x, y); //start drawin the first time from this point
+			atFirsPoint = false;
+		}
+		else
+		{
+			waveformPath.lineTo(x, y); //continue drawing to the next point
+		}
+	}
+	graph.strokePath(waveformPath, juce::PathStrokeType(1.0f));//draw the wave form path on screen with a line thickness 1.0f;
+
+	//the line that shows tthe pos
+	double length = playerAudio.getLengthInSeconds();
+	if (length > 0.0)
+	{
+		double currentPos = playerAudio.getCurrentPosition();
+		float linePosX = waveformBounds.getX() +(float)(currentPos / length) * width;
+
+		graph.setColour(juce::Colours::skyblue);
+		graph.drawLine(linePosX, (float)waveformBounds.getY(), linePosX, (float)(waveformBounds.getY() + height), 3.0f);
+	}
+
+}
+void PlayerGUI::LoadWaveform(const juce::File& fileWave)
+{
+	waveformData.clear();
+	if (!fileWave.existsAsFile())
+	{
+		return;
+	}
+	juce::AudioFormatManager manager;
+	manager.registerBasicFormats();
+
+	std::unique_ptr < juce::AudioFormatReader> reader(manager.createReaderFor(fileWave));//create reader for the file
+	if (reader != nullptr)
+	{
+		const int numSamplesOnDisplay = 1000;
+		auto numSamples = reader->lengthInSamples;
+		auto numChannels = reader->numChannels;
+		int samplesPerPixel = juce::jmax(1, (int)(numSamples / numSamplesOnDisplay));//how many audio samples each display point represents
+		juce::AudioBuffer<float> buffer(numChannels, samplesPerPixel);//hold one chunk of audio at a time in a temp buffer
+
+		for (int i = 0;i < numSamplesOnDisplay; i++)
+		{
+			auto startSample = i * samplesPerPixel;//Calculate starting position
+
+			if (startSample < numSamples)
+			{
+				reader->read(&buffer, 0, samplesPerPixel, startSample, true, true); //read from startsample to samplesPerPixel
+				float peak = 0.0f;
+
+				for (int channel = 0; channel < numChannels; channel++)
+				{
+					auto* channelData = buffer.getReadPointer(channel); //pointer to the data of this channel
+					for (int sample = 0;sample < samplesPerPixel;sample++)
+					{
+						peak = juce::jmax(peak, abs(channelData[sample]));//get the largest peak between eac h channel
+					}
+				}
+				waveformData.push_back(peak);
+			}
+		}
+	}
+	repaint(); //to update
 }
 
 PlayerGUI::~PlayerGUI()

@@ -4,7 +4,8 @@
 
 class PlayerGUI : public juce::Component,
 	public juce::Button::Listener,
-	public juce::Slider::Listener
+	public juce::Slider::Listener,
+	public juce::Timer
 {
 public:
 	PlayerGUI();
@@ -47,8 +48,16 @@ private:
 	juce::Label speedLabel;
 
 	//void loadTrack(const juce::File& file);
-
 	std::unique_ptr<juce::FileChooser> fileChooser;
+
+	//for the waveform
+	std::vector<float> waveformData;
+	juce::Rectangle<int> waveformBounds;
+
+	//helper functions for waveform
+	void LoadWaveform(const juce::File& file);
+	void DrawWaveform(juce::Graphics& graph);
+	void timerCallback() override; //for update
 
 	// Event handlers
 	void buttonClicked(juce::Button* button) override;
