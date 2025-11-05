@@ -8,7 +8,8 @@ class PlayerGUI : public juce::Component,
 	//public juce::KeyListener
 	public juce::ComboBox::Listener,
 	public juce::Timer,
-	public juce::MouseListener
+	public juce::MouseListener,
+	public juce::Slider::Listener
 {
 public:
 	PlayerGUI();
@@ -97,7 +98,7 @@ private:
 	//helper functions for waveform
 	void LoadWaveform(const juce::File& file);
 	void DrawWaveform(juce::Graphics& graph);
-	void timerCallback() override; //for update
+	void PlayerGUI::sliderValueChanged(juce::Slider* slider);
 	/*juce::TextButton muteButton{ "Mute" };*/
 	//markers
 	/*juce::TextButton AddMarker{ "Add Marker" };
@@ -118,7 +119,7 @@ private:
 	juce::TextButton nextButton{ "Next" };
 	juce::TextButton prevButton{ "Previous" };*/
 
-	std::unique_ptr<juce::FileChooser> fileChooser;
+	//std::unique_ptr<juce::FileChooser> fileChooser;
 
 	std::vector<juce::File> selectedFiles;
 	int currentTrackIndex = -1;

@@ -132,6 +132,8 @@ void PlayerGUI::loadTrack(int index)
     {
         songTitleLabel.setText("Title: " + file.getFileNameWithoutExtension(),
 			juce::dontSendNotification);
+
+        LoadWaveform(file);
 		
         playlistListBox.updateContent();
         playlistListBox.repaint();
@@ -271,25 +273,25 @@ void PlayerGUI::paint(juce::Graphics& g)
 }
 std::unique_ptr<juce::Drawable> PlayerGUI::loadIcon(const juce::String& filename)
 {
-   juce::File iconFile("C:/Icons/" + filename);
-    
+    juce::File iconFile("C:\\Icons\\" + filename);  // Use double backslashes
+
     DBG("Looking for icon at: " + iconFile.getFullPathName());
-    
+
     if (iconFile.existsAsFile())
     {
         DBG("Found: " + filename);
         auto drawable = juce::Drawable::createFromImageFile(iconFile);
-        
+
         if (drawable)
         {
             drawable->replaceColour(juce::Colours::black, juce::Colours::white);
             return drawable;
         }
     }
-    
+
     DBG("Icon not found: " + iconFile.getFullPathName());
     return nullptr;
-    }
+}
     
     
 
@@ -322,18 +324,7 @@ PlayerGUI::PlayerGUI()
 		addAndMakeVisible(btn);
 	}
 
-    //Speed slider
-	speedSlider.setRange(0.5, 2.0);
-	speedSlider.setCentrePosition(5, 5);
-	speedSlider.setValue(1.0);
-	speedSlider.addListener(this);
-	addAndMakeVisible(speedSlider);
-
-
-	//label to show the speed 
-	speedLabel.setText("Speed", juce::dontSendNotification);
-	speedLabel.attachToComponent(&speedSlider, true);
-	addAndMakeVisible(speedLabel);
+    
 
 	//startTimer(30); //update every 30 ms
 
@@ -460,6 +451,9 @@ if (icons["clear"])
     clearPlaylistButton.setButtonText("");
 }
 
+
+
+
 // Marker ComboBox
 	markerComboBox.addListener(this);
 	markerComboBox.setText("No markers"); 
@@ -494,6 +488,28 @@ if (icons["clear"])
 	positionSlider.setRange(0.0, 1.0);
 	positionSlider.setSliderStyle(juce::Slider::LinearHorizontal);
 	positionSlider.setTextBoxStyle(juce::Slider::NoTextBox, true, 0, 0);
+
+    volumeSlider.setRange(0.0, 1.0, 0.01);
+    volumeSlider.setValue(0.5);
+    volumeSlider.addListener(this);
+    addAndMakeVisible(volumeSlider);
+    volumeSlider.setValue(1.0);
+    volumeSlider.setSliderStyle(juce::Slider::LinearVertical);
+    //Speed slider
+    speedSlider.setRange(0.5, 2.0);
+    speedSlider.setCentrePosition(5, 5);
+    speedSlider.setValue(1.0);
+    speedSlider.addListener(this);
+    addAndMakeVisible(speedSlider);
+
+
+
+    //label to show the speed 
+    speedLabel.setText("Speed", juce::dontSendNotification);
+    speedLabel.attachToComponent(&speedSlider, true);
+    addAndMakeVisible(speedLabel);
+
+
 	// when user drags slider (only if paused)
 	positionSlider.onValueChange = [this]()
 		{
@@ -580,7 +596,6 @@ void PlayerGUI::buttonClicked(juce::Button* button)
                 if (file.existsAsFile())
                 {
                     selectedFiles.push_back(file);
-                    LoadWaveform(file); //for the waveform
                 }
             }
             playlistListBox.updateContent();
@@ -941,11 +956,7 @@ juce::String PlayerGUI::formatTime(double seconds)
 	return juce::String::formatted("%d:%02d", mins, secs);
 }
 
-	if (slider == &speedSlider)
-	{
-		playerAudio.setPlaybackSpeed((float)slider->getValue());
-	}
-}
+
 
 
  //draw actual waveform
@@ -1052,10 +1063,6 @@ void PlayerGUI::LoadWaveform(const juce::File& fileWave)
 	}
 	repaint(); //to update
 }
-
-PlayerGUI::~PlayerGUI()
-{
-}
 void PlayerGUI::timerCallback()
 {
 	double current = playerAudio.getCurrentPosition();
@@ -1120,5 +1127,12 @@ void PlayerGUI::mouseUp(const juce::MouseEvent&)
 {
 	isDraggingLoopStart = false;
 	isDraggingLoopEnd = false;
+}
+void PlayerGUI::sliderValueChanged(juce::Slider* slider)
+{
+    if (slider == &speedSlider)
+    {
+        playerAudio.setPlaybackSpeed((float)slider->getValue());
+    }
 }
 

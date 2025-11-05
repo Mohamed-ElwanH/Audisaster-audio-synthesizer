@@ -66,7 +66,7 @@ namespace BinaryData
     const int            volumeoff_pngSize = 1545;
 
     extern const char*   LastSession_json;
-    const int            LastSession_jsonSize = 113;
+    const int            LastSession_jsonSize = 6;
 
     // Number of elements in the namedResourceList and originalFileNames arrays.
     const int namedResourceListSize = 20;

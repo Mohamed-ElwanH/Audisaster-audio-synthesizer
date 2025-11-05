@@ -5,19 +5,19 @@
 
 void PlayerAudio::prepareToPlay(int samplesPerBlockExpected, double sampleRate)
 {
-    transportSource.prepareToPlay(samplesPerBlockExpected, sampleRate);
+	transportSource.prepareToPlay(samplesPerBlockExpected, sampleRate);
 
-    if (resamplingSource != nullptr)
-        resamplingSource->prepareToPlay(samplesPerBlockExpected, sampleRate);
+	if (resamplingSource != nullptr)
+		resamplingSource->prepareToPlay(samplesPerBlockExpected, sampleRate);
 }
 
 void PlayerAudio::getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferToFill)
 {
-    //to not bypass the resampling source
-    if (resamplingSource != nullptr)
-        resamplingSource->getNextAudioBlock(bufferToFill);
-    else
-        bufferToFill.clearActiveBufferRegion();
+	//to not bypass the resampling source
+	if (resamplingSource != nullptr)
+		resamplingSource->getNextAudioBlock(bufferToFill);
+	else
+		bufferToFill.clearActiveBufferRegion();
 
 	//// manually handle looping 
 	//if (isLooping&& transportSource.hasStreamFinished())
@@ -29,77 +29,79 @@ void PlayerAudio::getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferTo
 
 void PlayerAudio::releaseResources()
 {
-    if (resamplingSource != nullptr)
+	transportSource.stop(); //stop first
+
+	if (resamplingSource != nullptr)
 	{
-        resamplingSource->releaseResources();
+		resamplingSource->releaseResources();
+		resamplingSource.reset();
 	}
-    transportSource.releaseResources();
-	SaveSession();
+
 	transportSource.releaseResources();
 }
 
 bool PlayerAudio::loadFile(const juce::File& file)
 {
-    if (file.existsAsFile())
-    {
-        if (auto* reader = formatManager.createReaderFor(file))
-        {
-            // Save important info BEFORE passing reader away
-            auto sampleRate = reader->sampleRate;
-            auto numChannels = reader->numChannels;
+	if (file.existsAsFile())
+	{
+		auto* reader = formatManager.createReaderFor(file);
 
-            // Step 1: Stop playback
-            transportSource.stop();
+		if (reader == nullptr)
+		{
+			return false;
+		}
+		// Save important info BEFORE passing reader away
+		auto sampleRate = reader->sampleRate;
+		auto numChannels = reader->numChannels;
 
-            // Step 2: Release old resources
-            if (resamplingSource != nullptr)
-                resamplingSource->releaseResources();
-            transportSource.releaseResources();
+		// Step 1: Stop playback
+		transportSource.stop();
 
-            // Step 3: Disconnect old sources
-            transportSource.setSource(nullptr);
-            resamplingSource.reset();
-            readerSource.reset();
+		// Step 2: Release old resources
+		if (resamplingSource != nullptr)
+		{
+			resamplingSource->releaseResources();
+			resamplingSource.reset();
+		}
 
-            // Step 4: Create reader source (takes ownership of reader)
-            readerSource = std::make_unique<juce::AudioFormatReaderSource>(reader, true);
+		// Step 3: Disconnect old sources
+		transportSource.setSource(nullptr);
+		resamplingSource.reset();
+		readerSource.reset();
 
-            // Step 5: Connect reader to transport
-            transportSource.setSource(
-                readerSource.get(),
-                0,
-                nullptr,
-                sampleRate
-            );
+		// Step 4: Create reader source (takes ownership of reader)
+		readerSource = std::make_unique<juce::AudioFormatReaderSource>(reader, true);
 
-            // Step 6: Prepare transport with the current audio settings
-            transportSource.prepareToPlay(0, sampleRate);
+		// Step 5: Connect reader to transport
+		transportSource.setSource(
+			readerSource.get(),
+			0,
+			nullptr,
+			sampleRate
+		);
 
-            // Step 7: Create resampling source wrapping transport
-            resamplingSource = std::make_unique<juce::ResamplingAudioSource>(
-                &transportSource,
-                false,
-                numChannels
-            );
+		// Step 6: Prepare transport with the current audio settings
+		transportSource.prepareToPlay(0, sampleRate);
 
-            // Step 8: Prepare resampling source
-            resamplingSource->prepareToPlay(0, sampleRate);
+		// Step 7: Create resampling source wrapping transport
+		resamplingSource = std::make_unique<juce::ResamplingAudioSource>(
+			&transportSource,
+			false,
+			numChannels
+		);
 
-			// Attach safely
-			transportSource.setSource(readerSource.get(),
-				0,
-				nullptr,
-				reader->sampleRate);
-			CurrentFile = file;
-			transportSource.start();
-			//Paused = false;
-			//PlayerGUI::startButton.setButtonText("||");
-			//PlayerGUI::startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
+		// Step 8: Prepare resampling source
+		resamplingSource->prepareToPlay(0, sampleRate);
 
-            return true;
-        }
-    }
-    return false;
+		CurrentFile = file;
+
+		//Paused = false;
+		//PlayerGUI::startButton.setButtonText("||");
+		//PlayerGUI::startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
+
+		return true;
+	}
+	return false;
 }
 void PlayerAudio::play()
 {
@@ -135,12 +137,12 @@ double PlayerAudio::getLengthInSeconds() const
 
 bool PlayerAudio::hasStreamFinished() const
 {
-    return transportSource.hasStreamFinished(); 
+	return transportSource.hasStreamFinished();
 }
 
-bool PlayerAudio::isPlaying() const  
+bool PlayerAudio::isPlaying() const
 {
-    return transportSource.isPlaying();
+	return transportSource.isPlaying();
 }
 
 PlayerAudio::PlayerAudio()
@@ -149,10 +151,10 @@ PlayerAudio::PlayerAudio()
 }
 void PlayerAudio::setPlaybackSpeed(double speed)
 {
-    if (resamplingSource != nullptr) //check if the pointer has a value 
-    {
-        resamplingSource->setResamplingRatio(speed); //set the resampling ratioo
-    }
+	if (resamplingSource != nullptr) //check if the pointer has a value 
+	{
+		resamplingSource->setResamplingRatio(speed); //set the resampling ratioo
+	}
 }
 
 PlayerAudio::~PlayerAudio()
@@ -219,7 +221,7 @@ void PlayerAudio::addMarker(double position, const juce::String& name)
 {
 	markers.push_back(Marker(position, name));
 
-	std::sort(markers.begin(), markers.end(),[](const Marker& a, const Marker& b) { return a.position < b.position; });
+	std::sort(markers.begin(), markers.end(), [](const Marker& a, const Marker& b) { return a.position < b.position; });
 }
 
 void PlayerAudio::clearMarkers()

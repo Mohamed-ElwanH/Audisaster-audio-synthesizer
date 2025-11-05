@@ -417,8 +417,7 @@ const char* volumeoff_png = (const char*) temp_binary_data_18;
 //================== LastSession.json ==================
 static const unsigned char temp_binary_data_19[] =
 "{\r\n"
-"  \"LastFile\": \"C:\\\\Users\\\\yosef\\\\OneDrive\\\\Desktop\\\\ch4_credits.mp3\",\r\n"
-"  \"LastPosition\": 66.060187499999998\r\n"
+"\r\n"
 "}";
 
 const char* LastSession_json = (const char*) temp_binary_data_19;
@@ -454,7 +453,7 @@ const char* getNamedResource (const char* resourceNameUTF8, int& numBytes)
         case 0x8be4c864:  numBytes = 965; return trash2_png;
         case 0xc958f1c2:  numBytes = 1590; return volume2_png;
         case 0x7d1e06ff:  numBytes = 1545; return volumeoff_png;
-        case 0x6e514ac7:  numBytes = 113; return LastSession_json;
+        case 0x6e514ac7:  numBytes = 6; return LastSession_json;
         default: break;
     }
 
