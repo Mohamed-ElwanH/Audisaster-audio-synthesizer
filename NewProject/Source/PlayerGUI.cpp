@@ -15,102 +15,106 @@
 //button intailizations 
 void PlayerGUI::resized()
 {
-    const int margin = 20;
-    const int buttonHeight = 40;
-    const int sliderHeight = 30;
-    const int labelHeight = 25;
-    const int smallButtonWidth = 60;
-    const int mediumButtonWidth = 80;
-    const int largeButtonWidth = 100;
-    const int extraLargeButtonWidth = 150;
-    
+    const int margin = 10;
+    const int buttonHeight = 35;
+    const int sliderHeight = 25;
+    const int labelHeight = 20;
+    const int smallButtonWidth = 50;
+    const int mediumButtonWidth = 70;
+    const int largeButtonWidth = 90;
+    const int spacing = 8;
+
     int x = margin;
     int y = margin;
     int availableWidth = getWidth() - (2 * margin);
 
-    // Top row - Transport controls
+    // ROW 1: Main Transport
     loadButton.setBounds(x, y, largeButtonWidth, buttonHeight);
-    x += largeButtonWidth + 10;
-    
+    x += largeButtonWidth + spacing;
+
     restartButton.setBounds(x, y, smallButtonWidth, buttonHeight);
-    x += smallButtonWidth + 10;
-    
+    x += smallButtonWidth + spacing;
+
     rewindButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
-    x += mediumButtonWidth + 10;
-    
-    startButton.setBounds(x, y, smallButtonWidth, buttonHeight);
-    x += smallButtonWidth + 10;
-    
+    x += mediumButtonWidth + spacing;
+
+    startButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
+    x += mediumButtonWidth + spacing;
+
     fastForwardButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
-    x += mediumButtonWidth + 10;
-    
+    x += mediumButtonWidth + spacing;
+
     endButton.setBounds(x, y, smallButtonWidth, buttonHeight);
-    x += smallButtonWidth + 10;
-    
+    x += smallButtonWidth + spacing;
+
     stopButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
 
-    // Second row - Feature buttons
-    y += buttonHeight + 10;
+    // ROW 2: Playback Features
+    y += buttonHeight + spacing + 5;
     x = margin;
-    
-    loopButton.setBounds(x, y, largeButtonWidth, buttonHeight);
-    x += largeButtonWidth + 10;
-    
-    muteButton.setBounds(x, y, largeButtonWidth, buttonHeight);
-    x += largeButtonWidth + 10;
-    
-    addButton.setBounds(x, y, largeButtonWidth, buttonHeight);
-    x += largeButtonWidth + 10;
-    
-    prevButton.setBounds(x, y, largeButtonWidth, buttonHeight);
-    x += largeButtonWidth + 10;
-    
-    nextButton.setBounds(x, y, largeButtonWidth, buttonHeight);
-    x += largeButtonWidth + 10;
-    
-    segmentLoopButton.setBounds(x, y, extraLargeButtonWidth, buttonHeight);
-    x += extraLargeButtonWidth + 10;
-    
+
+    loopButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
+    x += mediumButtonWidth + spacing;
+
+    segmentLoopButton.setBounds(x, y, largeButtonWidth, buttonHeight);
+    x += largeButtonWidth + spacing;
+
+    muteButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
+    x += mediumButtonWidth + spacing * 2;
+
+    prevButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
+    x += mediumButtonWidth + spacing;
+
+    nextButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
+
+    // ROW 3: Markers & Playlist
+    y += buttonHeight + spacing + 5;
+    x = margin;
+
     AddMarker.setBounds(x, y, largeButtonWidth, buttonHeight);
-    x += largeButtonWidth + 10;
-    
-    clearMarkersButton.setBounds(x, y, largeButtonWidth, buttonHeight);
+    x += largeButtonWidth + spacing;
 
-    // Volume slider
-    y += buttonHeight + 15;
-    volumeSlider.setBounds(20, 80, 40, getHeight() - 160);
+    clearMarkersButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
+    x += mediumButtonWidth + spacing * 2;
 
-    // Position slider and time display
-    y += sliderHeight + 15;
-    positionSlider.setBounds(margin, y, availableWidth, sliderHeight);
-    
+    addButton.setBounds(x, y, largeButtonWidth, buttonHeight);
+    x += largeButtonWidth + spacing;
+
+    removeTrackButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
+    x += mediumButtonWidth + spacing;
+
+    clearPlaylistButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
+
+    // Position slider
+    y += buttonHeight + spacing + 10;
+    int sliderStartX = margin + 50;
+    positionSlider.setBounds(sliderStartX, y, availableWidth - 50, sliderHeight);
+
     y += sliderHeight + 5;
-    timeLabel.setBounds(margin, y, 200, 20);
+    timeLabel.setBounds(sliderStartX, y, 150, labelHeight);
 
-    // Song information labels
-    y += 25;
+    // Song info
+    y += labelHeight + 10;
     songTitleLabel.setBounds(margin, y, availableWidth, labelHeight);
-    
-    y += labelHeight + 5;
-    artistLabel.setBounds(margin, y, availableWidth, labelHeight);
-    
-    y += labelHeight + 5;
-    formatLabel.setBounds(margin, y, availableWidth, labelHeight);
-    
-    y += labelHeight + 5;
+
+    y += labelHeight + 3;
+    artistLabel.setBounds(margin, y, availableWidth / 2 - 5, labelHeight);
+    formatLabel.setBounds(margin + availableWidth / 2, y, availableWidth / 2, labelHeight);
+
+    y += labelHeight + 3;
     playlistCountLabel.setBounds(margin, y, availableWidth, labelHeight);
 
-    // Markers section
-    y += labelHeight + 15;
-    markerLabel.setBounds(margin, y, 120, 20);
-    markerComboBox.setBounds(margin + 125, y, 200, 25);
+    // Markers
+    y += labelHeight + 10;
+    markerLabel.setBounds(margin, y, 100, labelHeight);
+    markerComboBox.setBounds(margin + 105, y, 180, 25);
 
-    // Playlist section
-    y += 30;
-    playlistLabel.setBounds(margin, y, 100, 20);
-    
+    // Playlist
+    y += 35;
+    playlistLabel.setBounds(margin, y, 100, labelHeight);
+
     y += 25;
-    int playlistHeight = 200;
+    int playlistHeight = getHeight() - y - margin - 10;
     playlistListBox.setBounds(margin, y, availableWidth, playlistHeight);
     
     y += playlistHeight + 10;
@@ -717,25 +721,21 @@ void PlayerGUI::buttonClicked(juce::Button* button)
         playerAudio.setPosition(playerAudio.getLengthInSeconds());
     }
 
-    if (!isMuted)
+    if (button == &muteButton)
     {
-        savedVolume = (float) volumeSlider.getValue();
-    }
-    if (button ==  & muteButton)
-    {
-
         isMuted = !isMuted;
+
         if (isMuted)
         {
             muteButton.setImages(icons["mute"].get());
-            volumeSlider.setValue(0.0f);
+            savedVolume = playerAudio.getCurrentGain();  // Save current gain
+            playerAudio.setGain(0.0f);  // Mute
         }
-        if (!isMuted)
+        else
         {
             muteButton.setImages(icons["volume"].get());
-            volumeSlider.setValue(savedVolume);
+            playerAudio.setGain(savedVolume);  // Restore volume
         }
-
     }
     if (button ==  & restartButton)
     {
