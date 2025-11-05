@@ -27,7 +27,7 @@ public:
 	void setPosition(double pos);
 	double getCurrentPosition() const;
 	double getLengthInSeconds() const;
-	    void setPlaybackSpeed(double speed);
+	void setPlaybackSpeed(double speed);
 	float getCurrentGain() const;
 
 	//double getLength() const;
@@ -53,10 +53,10 @@ public:
 	juce::String getSessionFileName() const { return sessionFileName; }
 
 private:
-    juce::AudioFormatManager formatManager;
-    std::unique_ptr<juce::AudioFormatReaderSource> readerSource;
-    std::unique_ptr<juce::ResamplingAudioSource> resamplingSource;  
-    juce::AudioTransportSource transportSource;
+	juce::AudioFormatManager formatManager;
+	std::unique_ptr<juce::AudioFormatReaderSource> readerSource;
+	std::unique_ptr<juce::ResamplingAudioSource> resamplingSource;
+	juce::AudioTransportSource transportSource;
 
 	std::vector<Marker> markers;
 

@@ -8,7 +8,8 @@ class PlayerGUI : public juce::Component,
 	//public juce::KeyListener
 	public juce::ComboBox::Listener,
 	public juce::Timer,
-	public juce::MouseListener
+	public juce::MouseListener,
+	public juce::Slider::Listener
 {
 public:
 	PlayerGUI();
@@ -24,7 +25,7 @@ public:
 	void mouseDown(const juce::MouseEvent& event) override;
 	void mouseDrag(const juce::MouseEvent& event) override;
 	void mouseUp(const juce::MouseEvent& event) override;
-
+	void  sliderValueChanged(juce::Slider* slider);
 	PlayerAudio& getAudioPlayer() { return playerAudio; }
 
 	int getNumRows() override;
