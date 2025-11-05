@@ -116,7 +116,58 @@ void PlayerGUI::resized()
     y += playlistHeight + 10;
     removeTrackButton.setBounds(margin, y, 120, 30);
     clearPlaylistButton.setBounds(margin + 130, y, 120, 30);
+    y += 40; // Space below playlist buttons
+    waveformBounds = juce::Rectangle <
+    int > (margin, y, availableWidth, 80);
+
 }
+
+
+void PlayerGUI::LoadWaveform(const juce::File& fileWave)
+{
+	waveformData.clear();
+	if (!fileWave.existsAsFile())
+	{
+		return;
+	}
+	juce::AudioFormatManager manager;
+	manager.registerBasicFormats();
+
+	std::unique_ptr < juce::AudioFormatReader> reader(manager.createReaderFor(fileWave));//create reader for the file
+	if (reader != nullptr)
+	{
+		const int numSamplesOnDisplay = 1000;
+		auto numSamples = reader->lengthInSamples;
+		auto numChannels = reader->numChannels;
+		int samplesPerPixel = juce::jmax(1, (int)(numSamples / numSamplesOnDisplay));//how many audio samples each display point represents
+		juce::AudioBuffer<float> buffer(numChannels, samplesPerPixel);//hold one chunk of audio at a time in a temp buffer
+
+		for (int i = 0;i < numSamplesOnDisplay; i++)
+		{
+			auto startSample = i * samplesPerPixel;//Calculate starting position
+
+			if (startSample < numSamples)
+			{
+				reader->read(&buffer, 0, samplesPerPixel, startSample, true, true); //read from startsample to samplesPerPixel
+				float peak = 0.0f;
+
+				for (int channel = 0; channel < numChannels; channel++)
+				{
+					auto* channelData = buffer.getReadPointer(channel); //pointer to the data of this channel
+					for (int sample = 0;sample < samplesPerPixel;sample++)
+					{
+						peak = juce::jmax(peak, abs(channelData[sample]));//get the largest peak between eac h channel
+					}
+				}
+				waveformData.push_back(peak);
+			}
+		}
+	}
+	repaint(); //to update
+}
+
+
+
 void PlayerGUI::loadTrack(int index)
 {
     if (index < 0 || index >= selectedFiles.size())
@@ -126,12 +177,18 @@ void PlayerGUI::loadTrack(int index)
 	
     if (playerAudio.loadFile(file))
     {
-        songTitleLabel.setText("Title: " + file.getFileNameWithoutExtension(),
-			juce::dontSendNotification);
-		
+        //// Get metadata from PlayerAudio
+        //const auto& metadata = playerAudio.getMetadata();
+        
+        //// Update UI with metadata
+        //songTitleLabel.setText("Title: " + metadata.title, juce::dontSendNotification);
+        //artistLabel.setText("Artist: " + metadata.artist, juce::dontSendNotification);
+        //formatLabel.setText("Format: " + metadata.format, juce::dontSendNotification);
+        
+        LoadWaveform(file);
         playlistListBox.updateContent();
         playlistListBox.repaint();
-        
+    
         playlistCountLabel.setText(
             "Playlist: " + juce::String(selectedFiles.size()) + " tracks | Current: " +
             juce::String(currentTrackIndex + 1) + " of " + juce::String(selectedFiles.size()),
@@ -140,10 +197,8 @@ void PlayerGUI::loadTrack(int index)
         startButton.setImages(icons["pause"].get());
 
 		
-        DBG("Loaded track " + juce::String(currentTrackIndex + 1) + ": " +
-		    file.getFileName());
+        //DBG("Loaded track " + juce::String(currentTrackIndex + 1) + ": " + metadata.title);
     }
-
 }
 void PlayerGUI::playNextTrack()
 {
@@ -189,11 +244,14 @@ void PlayerGUI::updateMarkerComboBox()
 	markerComboBox.setSelectedId(0);
 }
 
-
-
 void PlayerGUI::prepareToPlay(int samplesPerBlockExpected, double sampleRate)
 {
-	playerAudio.prepareToPlay(samplesPerBlockExpected, sampleRate);
+    // Store for later use
+    lastBlockSize = samplesPerBlockExpected;
+    currentSampleRate = sampleRate;
+    
+    // Pass to the audio player
+    playerAudio.prepareToPlay(samplesPerBlockExpected, sampleRate);
 }
 
 void PlayerGUI::getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferToFill)
@@ -210,6 +268,7 @@ void PlayerGUI::getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferToFi
     {
         playNextTrack();	
     }
+    
 
 }
 
@@ -262,6 +321,8 @@ void PlayerGUI::paint(juce::Graphics& g)
 			1.5f
 		);
 	}
+	DrawWaveform(g);
+    
 }
 std::unique_ptr<juce::Drawable> PlayerGUI::loadIcon(const juce::String& filename)
 {
@@ -306,8 +367,6 @@ void PlayerGUI::updateUI()
             juce::dontSendNotification);
     }
 
-	//so the wave form would be drawn
-	DrawWaveform(g);
 }
 
 
@@ -527,7 +586,6 @@ if (icons["clear"])
 	speedLabel.attachToComponent(&speedSlider, true);
 	addAndMakeVisible(speedLabel);
 
-	startTimer(30); //update every 30 ms
 
 }
 	
@@ -855,11 +913,7 @@ void PlayerGUI::sliderValueChanged(juce::Slider* slider)
 	}
 }
 
-//to update the wav eform every frame
-void PlayerGUI::timerCallback()
-{
-	repaint(); //to update every 30ms
-}
+
  //draw actual waveform
 void PlayerGUI::DrawWaveform(juce::Graphics& graph)
 {
@@ -922,50 +976,8 @@ void PlayerGUI::DrawWaveform(juce::Graphics& graph)
 	}
 
 }
-void PlayerGUI::LoadWaveform(const juce::File& fileWave)
-{
-	waveformData.clear();
-	if (!fileWave.existsAsFile())
-	{
-		return;
-	}
-	juce::AudioFormatManager manager;
-	manager.registerBasicFormats();
 
-	std::unique_ptr < juce::AudioFormatReader> reader(manager.createReaderFor(fileWave));//create reader for the file
-	if (reader != nullptr)
-	{
-		const int numSamplesOnDisplay = 1000;
-		auto numSamples = reader->lengthInSamples;
-		auto numChannels = reader->numChannels;
-		int samplesPerPixel = juce::jmax(1, (int)(numSamples / numSamplesOnDisplay));//how many audio samples each display point represents
-		juce::AudioBuffer<float> buffer(numChannels, samplesPerPixel);//hold one chunk of audio at a time in a temp buffer
 
-		for (int i = 0;i < numSamplesOnDisplay; i++)
-		{
-			auto startSample = i * samplesPerPixel;//Calculate starting position
-
-			if (startSample < numSamples)
-			{
-				reader->read(&buffer, 0, samplesPerPixel, startSample, true, true); //read from startsample to samplesPerPixel
-				float peak = 0.0f;
-
-				for (int channel = 0; channel < numChannels; channel++)
-				{
-					auto* channelData = buffer.getReadPointer(channel); //pointer to the data of this channel
-					for (int sample = 0;sample < samplesPerPixel;sample++)
-					{
-						peak = juce::jmax(peak, abs(channelData[sample]));//get the largest peak between eac h channel
-					}
-				}
-				waveformData.push_back(peak);
-			}
-		}
-	}
-	repaint(); //to update
-}
-
-}
 void PlayerGUI::comboBoxChanged(juce::ComboBox* comboBoxThatHasChanged)
 {
     if (comboBoxThatHasChanged ==  & markerComboBox)
@@ -1098,7 +1110,8 @@ void PlayerGUI::timerCallback()
 			playerAudio.setPosition(newPos);
 		}
 	}
-
+    
+    repaint(); //to update every 30ms
 }
 void PlayerGUI::mouseDown(const juce::MouseEvent& event)
 {

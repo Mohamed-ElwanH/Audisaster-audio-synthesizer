@@ -5,6 +5,8 @@
 
 void PlayerAudio::prepareToPlay(int samplesPerBlockExpected, double sampleRate)
 {
+    lastBlockSize = samplesPerBlockExpected;
+    currentSampleRate = sampleRate;
     transportSource.prepareToPlay(samplesPerBlockExpected, sampleRate);
 
     if (resamplingSource != nullptr)
@@ -34,56 +36,58 @@ void PlayerAudio::releaseResources()
     if (resamplingSource != nullptr)
         resamplingSource->releaseResources();
 
-    transportSource.releaseResources();
 }
-
 bool PlayerAudio::loadFile(const juce::File& file)
 {
     if (file.existsAsFile())
     {
         if (auto* reader = formatManager.createReaderFor(file))
         {
-            // Save important info BEFORE passing reader away
-            auto sampleRate = reader->sampleRate;
-            auto numChannels = reader->numChannels;
-
-            // Step 1: Stop playback
+            // Stop playback first
             transportSource.stop();
-
-            // Step 2: Release old resources
+            
+            // CHANGE THIS - Release old resources in proper order
             if (resamplingSource != nullptr)
+            {
                 resamplingSource->releaseResources();
-            transportSource.releaseResources();
-
-            // Step 3: Disconnect old sources
+                resamplingSource.reset();
+            }
+            
             transportSource.setSource(nullptr);
-            resamplingSource.reset();
+            transportSource.releaseResources();
+            
+            // Reset reader source
             readerSource.reset();
-
-            // Step 4: Create reader source (takes ownership of reader)
+            
+            // Create new reader source
             readerSource = std::make_unique<juce::AudioFormatReaderSource>(reader, true);
-
-            // Step 5: Connect reader to transport
+            
+            // Connect reader to transport source
             transportSource.setSource(
                 readerSource.get(),
                 0,
                 nullptr,
-                sampleRate
+                reader->sampleRate
             );
-
-            // Step 6: Prepare transport with the current audio settings
-            transportSource.prepareToPlay(0, sampleRate);
-
-            // Step 7: Create resampling source wrapping transport
+            
+            // ADD THIS LINE - Prepare transport source first
+            transportSource.prepareToPlay(lastBlockSize, currentSampleRate);
+            
+            // Create resampling source
             resamplingSource = std::make_unique<juce::ResamplingAudioSource>(
                 &transportSource,
-                false,
-                numChannels
+                false,  // don't delete input
+                reader->numChannels
             );
-
-            // Step 8: Prepare resampling source
-            resamplingSource->prepareToPlay(0, sampleRate);
-
+            
+            // ADD THIS LINE - Prepare the resampling source immediately
+            resamplingSource->prepareToPlay(lastBlockSize, currentSampleRate);
+            
+            CurrentFile = file;
+            
+            // Start playback
+            transportSource.start();
+            
             return true;
         }
     }

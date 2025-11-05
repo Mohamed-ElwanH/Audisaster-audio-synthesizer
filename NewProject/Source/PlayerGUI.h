@@ -109,8 +109,7 @@ private:
 	//helper functions for waveform
 	void LoadWaveform(const juce::File& file);
 	void DrawWaveform(juce::Graphics& graph);
-	void timerCallback() override; //for update
-
+	std::unique_ptr<juce::FileChooser> fileChooser;
 	std::vector<juce::File> selectedFiles;
 	int currentTrackIndex = -1;
 
@@ -120,7 +119,8 @@ private:
 	void comboBoxChanged(juce::ComboBox* comboBoxThatHasChanged) override;
 
 	juce::String formatTime(double seconds);
-
+	double currentSampleRate = 44100.0;
+	int lastBlockSize = 512;
 	juce::Label songTitleLabel;
 	juce::Label artistLabel;
 	juce::Label formatLabel;

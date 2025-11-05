@@ -30,7 +30,7 @@ public:
 
 	//double getLength() const;
 	bool hasStreamFinished() const;
-	    void setPlaybackSpeed(double speed);
+	void setPlaybackSpeed(double speed);
 
 	bool isPlaying() const;
 
@@ -52,8 +52,9 @@ private:
 	juce::AudioFormatManager formatManager;
 	std::unique_ptr<juce::AudioFormatReaderSource> readerSource;
 	juce::AudioTransportSource transportSource;
-	    std::unique_ptr<juce::ResamplingAudioSource> resamplingSource;  
-
+	std::unique_ptr<juce::ResamplingAudioSource> resamplingSource;
+	double currentSampleRate = 44100.0;
+	int lastBlockSize = 512;
 	std::vector<Marker> markers;
 
 	// JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PlayerAudio)
