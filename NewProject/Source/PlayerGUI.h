@@ -98,12 +98,13 @@ private:
 	juce::Label playlistLabel{ {}, "Playlist:" };
 	/*juce::TextButton removeTrackButton{ "Remove Track" };
 	juce::TextButton clearPlaylistButton{ "Clear Playlist" };
-	juce::Slider speedSlider;
-	juce::Label speedLabel;
+
 	juce::TextButton addButton{ "Add Track" };
 	juce::TextButton nextButton{ "Next" };
 	juce::TextButton prevButton{ "Previous" };*/
 	//void loadTrack(const juce::File& file);
+	juce::Slider speedSlider;
+	juce::Label speedLabel;
 	std::unique_ptr<juce::FileChooser> fileChooser;
 
 	//for the waveform

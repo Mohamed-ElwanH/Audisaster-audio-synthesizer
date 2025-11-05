@@ -125,7 +125,7 @@ void PlayerGUI::resized()
     waveformBounds = juce::Rectangle <
     int > (20, 200, getWidth() - 40, 80); //get width so width would equal window width - 40 px
 }
-}
+
 void PlayerGUI::loadTrack(int index)
 {
     if (index < 0 || index >= selectedFiles.size())
@@ -969,7 +969,7 @@ void PlayerGUI::LoadWaveform(const juce::File& fileWave)
 	repaint(); //to update
 }
 
-}
+
 void PlayerGUI::comboBoxChanged(juce::ComboBox* comboBoxThatHasChanged)
 {
     if (comboBoxThatHasChanged ==  & markerComboBox)

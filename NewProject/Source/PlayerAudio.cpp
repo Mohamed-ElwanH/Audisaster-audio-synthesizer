@@ -35,7 +35,7 @@ void PlayerAudio::releaseResources()
 
     transportSource.releaseResources();
 	SaveSession();
-\}
+}
 
 bool PlayerAudio::loadFile(const juce::File& file)
 {
