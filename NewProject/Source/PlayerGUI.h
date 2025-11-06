@@ -1,5 +1,5 @@
 #pragma once					// PlayerGUI.h
-#include <JuceHeader.h>
+#include	<JuceHeader.h>
 #include "PlayerAudio.h"
 
 class PlayerGUI : public juce::Component,
