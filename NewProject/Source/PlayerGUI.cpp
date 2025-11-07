@@ -2,13 +2,7 @@
 #include "PlayerGUI.h"
 #include "PlayerAudio.h"
 
-//static juce::String formatTime(double seconds) //formats time in minutes and seconds
-//{
-//	int totalSeconds = static_cast<int>(seconds);
-//	int minutes = totalSeconds / 60;
-//	int secs = totalSeconds % 60;
-//	return juce::String(minutes) + ":" + juce::String(secs).paddedLeft('0', 2);
-//}
+ 
 void PlayerGUI::layoutPlaylistControls(juce::Rectangle<int> area)
 {
     juce::FlexBox flexBox;
@@ -470,7 +464,7 @@ PlayerGUI::PlayerGUI()
 
 	if (icons["mute"])
 	{
-		muteButton.setImages(icons["mute"].get());
+		muteButton.setImages(icons["volume"].get());
 		muteButton.setButtonText("");
 	}
 
@@ -1126,8 +1120,8 @@ void PlayerGUI::comboBoxChanged(juce::ComboBox* comboBoxThatHasChanged)
 				{
 					playerAudio.start();
 					Paused = false;
-					startButton.setButtonText("||");
-					startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
+					startButton.setImages(icons["pause"].get());
+			playerAudio.start();
 				}
 				if (markerComboBox.getSelectedId() != 0)
 				{
@@ -1135,6 +1129,7 @@ void PlayerGUI::comboBoxChanged(juce::ComboBox* comboBoxThatHasChanged)
 					juce::MessageManager::callAsync([this]() {
 						markerComboBox.setSelectedId(0, juce::dontSendNotification);
 						});
+
 				}
 
 			}
