@@ -459,7 +459,7 @@ PlayerGUI::PlayerGUI()
 
 	if (icons["mute"])
 	{
-		muteButton.setImages(icons["mute"].get());
+		muteButton.setImages(icons["volume"].get());
 		muteButton.setButtonText("");
 	}
 
@@ -1103,8 +1103,8 @@ void PlayerGUI::comboBoxChanged(juce::ComboBox* comboBoxThatHasChanged)
 				{
 					playerAudio.start();
 					Paused = false;
-					startButton.setButtonText("||");
-					startButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
+					startButton.setImages(icons["pause"].get());
+					playerAudio.start();
 				}
 				if (markerComboBox.getSelectedId() != 0)
 				{
