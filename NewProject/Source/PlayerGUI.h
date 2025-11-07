@@ -86,19 +86,10 @@ private:
 
 	juce::Slider positionSlider;
 	juce::TextButton toggleViewButton{ "Toggle View" };
-	/*juce::TextButton rewindButton{ "<< 10sec" };
-	juce::TextButton fastForwardButton{ ">> 10sec" };
-	juce::TextButton loopButton{ "Loop: Off" };
-	juce::TextButton restartButton{ "|<" };
-	juce::TextButton endButton{ ">|" };
-	juce::TextButton segmentLoopButton{ "Segment Loop: Off" };*/
-	//mute
-	/*juce::TextButton muteButton{ "Mute" };*/
+	
 	//markers
 	juce::Label timeLabel;
-	/*juce::TextButton AddMarker{ "Add Marker" };
-	juce::TextButton clearMarkersButton{ "Clear All" };*/
-
+	
 	// Markers using ComboBox
 	juce::ComboBox markerComboBox;
 	juce::Label markerLabel{ {}, "Jump to Marker:" };
@@ -106,13 +97,6 @@ private:
 	// Playlist components using ListBox
 	juce::ListBox playlistListBox;
 	juce::Label playlistLabel{ {}, "Playlist:" };
-	/*juce::TextButton removeTrackButton{ "Remove Track" };
-	juce::TextButton clearPlaylistButton{ "Clear Playlist" };
-
-	juce::TextButton addButton{ "Add Track" };
-	juce::TextButton nextButton{ "Next" };
-	juce::TextButton prevButton{ "Previous" };*/
-	//void loadTrack(const juce::File& file);
 	juce::Slider speedSlider;
 	juce::Label speedLabel;
 	std::unique_ptr<juce::FileChooser> fileChooser;

@@ -79,27 +79,7 @@ player1.onToggleView = [this]()
     masterVolumeLabel.setFont(juce::Font(14.0f, juce::Font::bold));
     addAndMakeVisible(masterVolumeLabel);
 
-    ////labels for players
-    //player1TitleLabel.setText("PLAYER 1", juce::dontSendNotification);
-    //player1TitleLabel.setJustificationType(juce::Justification::centred);
-    //player1TitleLabel.setFont(juce::Font(16.0f, juce::Font::bold));
-    //player1TitleLabel.setColour(juce::Label::backgroundColourId, juce::Colours::darkblue);
-    //player1TitleLabel.setColour(juce::Label::textColourId, juce::Colours::white);
-    //addAndMakeVisible(player1TitleLabel);
-
-    //player2TitleLabel.setText("PLAYER 2", juce::dontSendNotification);
-    //player2TitleLabel.setJustificationType(juce::Justification::centred);
-    //player2TitleLabel.setFont(juce::Font(16.0f, juce::Font::bold));
-    //player2TitleLabel.setColour(juce::Label::backgroundColourId, juce::Colours::darkred);
-    //player2TitleLabel.setColour(juce::Label::textColourId, juce::Colours::white);
-    //addAndMakeVisible(player2TitleLabel);
-
-    //mixerTitleLabel.setText("MIXER", juce::dontSendNotification);
-    //mixerTitleLabel.setJustificationType(juce::Justification::centred);
-    //mixerTitleLabel.setFont(juce::Font(16.0f, juce::Font::bold));
-    //mixerTitleLabel.setColour(juce::Label::backgroundColourId, juce::Colours::darkgreen);
-    //mixerTitleLabel.setColour(juce::Label::textColourId, juce::Colours::white);
-    //addAndMakeVisible(mixerTitleLabel);
+   
 
     setSize(1500, 700);
     setAudioChannels(0, 2);
@@ -167,11 +147,9 @@ void MainComponent::resized()
     }
     //Player1 title and area
     player1TitleLabel.setBounds(0, 0, playerWidth, titleHeight);
-   // player1.setBounds(0, titleHeight, playerWidth, getHeight() - titleHeight);
-
-    //Player2 title and area
+   
     player2TitleLabel.setBounds(playerWidth, 0, playerWidth, titleHeight);
-   // player2.setBounds(playerWidth, titleHeight, playerWidth, getHeight() - titleHeight);
+   
   
 
     //Mixer section

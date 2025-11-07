@@ -56,9 +56,7 @@ public:
 	const std::vector<Marker>& getMarkers() const { return markers; }
 	juce::File CurrentFile;
 	double LastPosition = 0.0;
-	// looping and pausing states
-	//bool isLooping = false;
-	//bool Paused = false;
+	
 	AudioMetadata getMetadata() const { return metadata; }
 	void loadMetadata(const juce::File& file);
 	void setSessionFileName(const juce::String& fileName) { sessionFileName = fileName; }
