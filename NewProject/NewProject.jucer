@@ -24,6 +24,7 @@
       <FILE id="pX29ql" name="skip-back.png" compile="0" resource="1" file="Resource/Icons/skip-back.png"/>
       <FILE id="IRXBO3" name="skip-forward.png" compile="0" resource="1"
             file="Resource/Icons/skip-forward.png"/>
+      <FILE id="murLL3" name="split.png" compile="0" resource="1" file="Resource/Icons/split.png"/>
       <FILE id="qIZHmK" name="square.png" compile="0" resource="1" file="Resource/Icons/square.png"/>
       <FILE id="qMMmPE" name="trash-2.png" compile="0" resource="1" file="Resource/Icons/trash-2.png"/>
       <FILE id="WB3OxO" name="volume-2.png" compile="0" resource="1" file="Resource/Icons/volume-2.png"/>

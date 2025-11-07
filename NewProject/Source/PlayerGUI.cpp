@@ -2,7 +2,6 @@
 #include "PlayerGUI.h"
 #include "PlayerAudio.h"
 
-
 //static juce::String formatTime(double seconds) //formats time in minutes and seconds
 //{
 //	int totalSeconds = static_cast<int>(seconds);
@@ -15,6 +14,7 @@
 //button intailizations 
 void PlayerGUI::resized()
 {
+    originalButtonBounds.clear();
 	const int margin = 10;
 	const int buttonHeight = 35;
 	const int sliderHeight = 25;
@@ -70,7 +70,6 @@ void PlayerGUI::resized()
 
 	//int transportY = currentY;
 
-
 	//controls
 	const int btn = 40;
 	juce::Rectangle<int> controlsArea(margin, currentY, contentWidth, btn);
@@ -100,7 +99,41 @@ void PlayerGUI::resized()
 	clearMarkersButton.setBounds(ctrlAreaX, currentY, btn, btn); ctrlAreaX += btn + spacing;
 
 	currentY += btn + spacing;
-	////center pos
+
+
+	const int leftWidth = contentWidth * 0.55;
+	const int rightWidth = contentWidth * 0.40;
+
+	playlistListBox.setBounds(margin,currentY,playlistWidth,height - currentY - margin);
+
+    int rightX = margin + playlistWidth + spacing;
+	int rightY = currentY;
+
+	markerComboBox.setBounds(rightX, rightY, rightWidth, rowHeight);
+	//rightX += rowHeight + spacing;
+	//speed
+    rightY += rowHeight + 50;
+
+	speedSlider.setBounds(rightX, rightY, rightWidth, rowHeight);
+    rightY += labelHeight + spacing + 10;
+	speedLabel.setBounds(rightX, rightY, rightWidth, labelHeight);
+
+	//volume
+	//volumeSlider.setBounds(rightX, rightY, rightWidth, rowHeight);
+
+	//playlist controls 
+	
+	int bottomPlsY = height - margin - btn;
+    loadButton.setBounds(rightX , bottomPlsY, 60, btn);
+    addButton.setBounds(rightX + 40, bottomPlsY, 60, btn);
+    removeTrackButton.setBounds(rightX + 80, bottomPlsY, 80, btn);
+    clearPlaylistButton.setBounds(rightX +  120, bottomPlsY, 80, btn);
+    toggleButton.setBounds(rightX + 160, bottomPlsY, 60, btn);
+	//loadButton.setBounds(margin +360, bottomPlsY, 60, btn);
+	//addButton.setBounds(margin + 400 + spacing, bottomPlsY, 60, btn);
+	//removeTrackButton.setBounds(margin + 440 + spacing * 2, bottomPlsY, 80, btn);
+	//clearPlaylistButton.setBounds(margin + 480 + spacing * 3, bottomPlsY, 80, btn);
+		////center pos
 	//int totalTransportWidth = smallButtonWidth + (mediumButtonWidth * 4) + largeButtonWidth + (spacing * 5);
 	//x = (totalWidth - totalTransportWidth) / 2; //center
 
@@ -202,33 +235,6 @@ void PlayerGUI::resized()
 	//volumeSlider.setBounds(20, 120, getWidth() - 40, 30);
 
 	//speedSlider.setBounds(margin, currentY, getWidth() - 90, 30); //Makes it stretch with the window width
-
-	const int leftWidth = contentWidth * 0.55;
-	const int rightWidth = contentWidth * 0.40;
-
-	playlistListBox.setBounds(margin,currentY,leftWidth,height - currentY - margin);
-
-
-	int rightX = margin + leftWidth + spacing;
-	int rightY = currentY;
-
-	markerComboBox.setBounds(rightX, rightY, rightWidth, rowHeight);
-	rightX += rowHeight + spacing;
-	//speed
-	speedSlider.setBounds(rightX, rightY, rightWidth, rowHeight);
-	rightY += rowHeight + 5;
-	speedLabel.setBounds(rightX, rightY, rightWidth, labelHeight);
-	rightY += labelHeight + spacing;
-
-	//volume
-	volumeSlider.setBounds(rightX, rightY, rightWidth, rowHeight);
-
-	//playlist controls 
-	int bottomPlsY = height - margin - btn;
-	loadButton.setBounds(margin, bottomPlsY, 60, btn);
-	addButton.setBounds(margin + 60 + spacing, bottomPlsY, 60, btn);
-	removeTrackButton.setBounds(margin + 120 + spacing * 2, bottomPlsY, 80, btn);
-	clearPlaylistButton.setBounds(margin + 210 + spacing * 3, bottomPlsY, 80, btn);
 }
 
 void PlayerGUI::loadTrack(int index)
@@ -240,8 +246,16 @@ void PlayerGUI::loadTrack(int index)
 
 	if (playerAudio.loadFile(file))
 	{
-		songTitleLabel.setText("Title: " + file.getFileNameWithoutExtension(),
-			juce::dontSendNotification);
+		  const auto& metadata = playerAudio.getMetadata();
+        
+        songTitleLabel.setText("Title: " + metadata.title, juce::dontSendNotification);
+        artistLabel.setText("Artist: " + metadata.artist, juce::dontSendNotification);
+        
+        juce::String formatInfo = metadata.format + " | " + 
+                                  juce::String(metadata.bitrate) + " kbps | " +
+                                  juce::String(metadata.sampleRate / 1000.0, 1) + " kHz";
+        formatLabel.setText(formatInfo, juce::dontSendNotification);
+
 
 		playlistListBox.updateContent();
 		playlistListBox.repaint();
@@ -337,48 +351,80 @@ void PlayerGUI::paint(juce::Graphics& g)
 {
 	g.fillAll(juce::Colours::transparentBlack);
 
+	
+	//if (isSegmentLooping)
+	//{
+	//	auto sliderBounds = positionSlider.getBounds();
+	//	auto startX = sliderBounds.getX() + loopStartNorm * sliderBounds.getWidth();
+	//	auto endX = sliderBounds.getX() + loopEndNorm * sliderBounds.getWidth();
+
+	//	juce::Colour darkOverlay = juce::Colours::black.withAlpha(0.4f); //darken loop sarea 
+	//	g.setColour(darkOverlay);
+	//	g.fillRoundedRectangle(
+	//		juce::Rectangle<float>(startX, sliderBounds.getY(), endX - startX, sliderBounds.getHeight()),
+	//		6.0f // corner radius
+	//	);
+
+
+	//	float markerWidth = 6.0f;
+	//	float markerCornerRadius = 3.0f;
+
+	//	// Start marker (A)
+	//	g.setColour(juce::Colours::blue);
+	//	g.fillRoundedRectangle(
+	//		juce::Rectangle<float>(startX - markerWidth / 2, sliderBounds.getY(), markerWidth, sliderBounds.getHeight()),
+	//		markerCornerRadius
+	//	);
+
+	//	// End marker (B)
+	//	g.setColour(juce::Colours::blue);
+	//	g.fillRoundedRectangle(
+	//		juce::Rectangle<float>(endX - markerWidth / 2, sliderBounds.getY(), markerWidth, sliderBounds.getHeight()),
+	//		markerCornerRadius
+	//	);
+
+
+
+	//	g.drawRoundedRectangle(
+	//		juce::Rectangle<float>(endX - markerWidth / 2, sliderBounds.getY(), markerWidth, sliderBounds.getHeight()),
+	//		markerCornerRadius,
+	//		1.5f
+	//	);
+	//}
 	//so the wave form would be drawn
-	DrawWaveform(g);
+    DrawWaveform(g);
 
-	if (isSegmentLooping)
-	{
-		auto sliderBounds = positionSlider.getBounds();
-		auto startX = sliderBounds.getX() + loopStartNorm * sliderBounds.getWidth();
-		auto endX = sliderBounds.getX() + loopEndNorm * sliderBounds.getWidth();
+}
+void PlayerGUI::paintOverChildren(juce::Graphics& g)
+{
+    auto sliderBounds = positionSlider.getBounds().toFloat();
+    
+    
 
-		juce::Colour darkOverlay = juce::Colours::black.withAlpha(0.4f); //darken loop sarea 
-		g.setColour(darkOverlay);
-		g.fillRoundedRectangle(
-			juce::Rectangle<float>(startX, sliderBounds.getY(), endX - startX, sliderBounds.getHeight()),
-			6.0f // corner radius
-		);
+    // Then draw the A–B loop overlay ON TOP of the markers
+    if (isSegmentLooping)
+    {
+        auto startX = sliderBounds.getX() + (float)(loopStartNorm * sliderBounds.getWidth());
+        auto endX = sliderBounds.getX() + (float)(loopEndNorm * sliderBounds.getWidth());
 
+        g.setColour(juce::Colours::indigo.withAlpha(0.4f));
+        g.fillRoundedRectangle({
+            startX, sliderBounds.getY(),
+            endX - startX, sliderBounds.getHeight() 
+        }, 6.0f);
 
-		float markerWidth = 6.0f;
-		float markerCornerRadius = 3.0f;
-
-		// Start marker (A)
-		g.setColour(juce::Colours::black);
-		g.fillRoundedRectangle(
-			juce::Rectangle<float>(startX - markerWidth / 2, sliderBounds.getY(), markerWidth, sliderBounds.getHeight()),
-			markerCornerRadius
-		);
-
-		// End marker (B)
-		g.setColour(juce::Colours::black);
-		g.fillRoundedRectangle(
-			juce::Rectangle<float>(endX - markerWidth / 2, sliderBounds.getY(), markerWidth, sliderBounds.getHeight()),
-			markerCornerRadius
-		);
-
-
-
-		g.drawRoundedRectangle(
-			juce::Rectangle<float>(endX - markerWidth / 2, sliderBounds.getY(), markerWidth, sliderBounds.getHeight()),
-			markerCornerRadius,
-			1.5f
-		);
-	}
+        // A-B loop markers (drawn on top of regular markers)
+        const float markerWidth = 5.0f;
+        g.setColour(juce::Colours::indigo.brighter());
+        g.fillRect(juce::Rectangle<float>(
+            startX - markerWidth / 2, sliderBounds.getY(),
+            markerWidth, sliderBounds.getHeight()
+        ));
+        g.fillRect(juce::Rectangle<float>(
+            endX - markerWidth / 2, sliderBounds.getY(),
+            markerWidth, sliderBounds.getHeight()
+        ));
+    }
 }
 std::unique_ptr<juce::Drawable> PlayerGUI::loadIcon(const juce::String& filename)
 {
@@ -431,6 +477,11 @@ PlayerGUI::PlayerGUI()
 	{
 		btn->addListener(this);
 		addAndMakeVisible(btn);
+		btn->addMouseListener(this, false);
+		btn->setAlpha(1.0f);
+
+
+
 	}
 	positionSlider.addMouseListener(this, true);
 	icons["play"] = loadIcon("play.png");
@@ -452,6 +503,7 @@ PlayerGUI::PlayerGUI()
 	icons["segment"] = loadIcon("A-B-loop.png");
 	//icons["playlist"] = loadIcon("list.png");
 	icons["clear"] = loadIcon("brush-cleaning.png");
+	icons["toggle"] = loadIcon("split.png");
 	if (icons["play"])
 	{
 		startButton.setImages(icons["play"].get());
@@ -553,6 +605,11 @@ PlayerGUI::PlayerGUI()
 		clearPlaylistButton.setImages(icons["clear"].get());
 		clearPlaylistButton.setButtonText("");
 	}
+	if (icons["toggle"])
+	{
+		toggleButton.setImages(icons["toggle"].get());
+		toggleButton.setButtonText("");
+	}
 	// Volume slider
 	volumeSlider.setRange(0.0, 1.0, 0.01);
 	volumeSlider.addListener(this);
@@ -569,7 +626,7 @@ PlayerGUI::PlayerGUI()
 
 	// Playlist ListBox
 	playlistListBox.setModel(this);
-	playlistListBox.setColour(juce::ListBox::backgroundColourId, juce::Colours::darkgrey);
+	playlistListBox.setColour(juce::ListBox::backgroundColourId, juce::Colours::black);
 	playlistListBox.setRowHeight(25);
 	addAndMakeVisible(playlistListBox);
 	addAndMakeVisible(playlistLabel);
@@ -591,10 +648,17 @@ PlayerGUI::PlayerGUI()
 	playerAudio.LoadSession();
 
 	addAndMakeVisible(positionSlider);
+
 	positionSlider.setRange(0.0, 1.0);
 	positionSlider.setSliderStyle(juce::Slider::LinearHorizontal);
 	positionSlider.setTextBoxStyle(juce::Slider::NoTextBox, true, 0, 0);
 	// when user drags slider (only if paused)
+addAndMakeVisible(toggleButton);
+toggleButton.onClick = [this]()
+{
+    if (onToggleView)
+        onToggleView();  // Tell MainComponent we were clicked
+};
 	positionSlider.onValueChange = [this]()
 		{
 			double total = playerAudio.getLengthInSeconds();
@@ -644,6 +708,33 @@ PlayerGUI::PlayerGUI()
 	speedLabel.setText("Speed", juce::dontSendNotification);
 	speedLabel.attachToComponent(&speedSlider, true);
 	addAndMakeVisible(speedLabel);
+
+
+loadButton.setTooltip("Load an audio file (WAV or MP3)");
+addButton.setTooltip("Add track(s) to the playlist");
+removeTrackButton.setTooltip("Remove the selected track from the playlist");
+clearPlaylistButton.setTooltip("Clear all tracks from the playlist");
+
+startButton.setTooltip("Play / Pause the current track");
+stopButton.setTooltip("Stop playback and reset position");
+rewindButton.setTooltip("Rewind 10 seconds");
+fastForwardButton.setTooltip("Skip forward 10 seconds");
+restartButton.setTooltip("Restart track from the beginning");
+endButton.setTooltip("Jump to the end of the track");
+
+loopButton.setTooltip("Toggle looping of the current track");
+segmentLoopButton.setTooltip("Enable A-B segment looping mode");
+muteButton.setTooltip("Mute or unmute audio output");
+AddMarker.setTooltip("Add a playback marker at the current position");
+clearMarkersButton.setTooltip("Remove all markers");
+
+prevButton.setTooltip("Play previous track");
+nextButton.setTooltip("Play next track");
+
+speedSlider.setTooltip("Adjust playback speed (0.5x – 2x)");
+volumeSlider.setTooltip("Adjust track volume");
+markerComboBox.setTooltip("Jump to a saved marker");
+
 
 }
 
@@ -820,6 +911,7 @@ void PlayerGUI::buttonClicked(juce::Button* button)
 	if (button == &endButton)
 	{
 		playerAudio.setPosition(playerAudio.getLengthInSeconds());
+
 	}
 
 	if (button == &muteButton)
@@ -1015,6 +1107,27 @@ void PlayerGUI::DrawWaveform(juce::Graphics& graph)
 	}
 	graph.strokePath(waveformPath, juce::PathStrokeType(1.0f));//draw the wave form path on screen with a line thickness 1.0f;
 
+	 const auto& markers = playerAudio.getMarkers();
+    double totalLength = playerAudio.getLengthInSeconds();
+    
+    if (totalLength > 0.0)
+    {
+        for (const auto& marker : markers)
+        {
+            float markerX = waveformBounds.getX() + (float)(marker.position / totalLength) * width;
+            
+            // Draw vertical line through waveform
+            graph.setColour(juce::Colours::yellow);
+            graph.drawLine(markerX, waveformBounds.getY(), markerX, waveformBounds.getBottom(), 2.0f);
+            
+            // Draw marker label at top
+            graph.setColour(juce::Colours::white);
+            graph.setFont(juce::Font(12.0f, juce::Font::bold));
+            graph.drawText(marker.name, 
+                          juce::Rectangle<int>(markerX - 30, waveformBounds.getY() - 20, 60, 20),
+                          juce::Justification::centred, true);
+        }
+		}
 	//the line that shows tthe pos
 	double length = playerAudio.getLengthInSeconds();
 	if (length > 0.0)
@@ -1109,7 +1222,7 @@ int PlayerGUI::getNumRows()
 {
 	return selectedFiles.size();
 }
-
+ 
 void PlayerGUI::paintListBoxItem(int rowNumber, juce::Graphics& g, int width, int height, bool rowIsSelected)
 {
 	if (rowNumber == currentTrackIndex)
@@ -1205,39 +1318,147 @@ void PlayerGUI::timerCallback()
 		}
 	}
 
-}
-void PlayerGUI::mouseDown(const juce::MouseEvent& event)
+}void PlayerGUI::mouseDown(const juce::MouseEvent& event)
 {
-	if (!isSegmentLooping) return; // don't react unless segment loop is active
+	
+	const auto& markers = playerAudio.getMarkers();
+    if (!markers.empty() && waveformBounds.contains(event.getPosition()))
+    {
+        double totalLength = playerAudio.getLengthInSeconds();
+        if (totalLength > 0.0)
+        {
+            auto mouseX = event.position.x;
+            float waveformWidth = (float)waveformBounds.getWidth();
+            
+            // Check if click is on any marker
+            for (const auto& marker : markers)
+            {
+                float markerX = waveformBounds.getX() + (float)(marker.position / totalLength) * waveformWidth;
+                
+                // Check if click is within 5 pixels of the marker
+                if (std::abs(mouseX - markerX) < 5.0f)
+                {
+                    // Jump to this marker position
+                    playerAudio.setPosition(marker.position);
+                    
+                    // Start playback if paused
+                    if (Paused)
+                    {
+                        playerAudio.start();
+                        Paused = false;
+                        startButton.setImages(icons["pause"].get());
+                    }
+                    return; // Exit after handling marker click
+                }
+            }
+        }
+    }
 
-	auto sliderBounds = positionSlider.getBounds();
-	auto mouseX = event.position.x - sliderBounds.getX();
-	auto norm = juce::jlimit(0.0, 1.0, mouseX / (double)sliderBounds.getWidth());
+    // --- Segment loop dragging ---
+    if (isSegmentLooping)
+    {
+        auto sliderBounds = positionSlider.getBounds();
+        auto mouseX = event.position.x - sliderBounds.getX();
+         auto norm = juce::jlimit(0.0, 1.0, mouseX / (double)sliderBounds.getWidth());
+        
+        // Calculate the visual marker width in normalized units (matches the 5px visual width)
+        const float markerWidthNorm = 5.0f / (float)sliderBounds.getWidth();
+        
+        // Check if mouse is near the start marker (A)
+        if (std::abs(norm - loopStartNorm) < markerWidthNorm / 2.0f)
+            isDraggingLoopStart = true;
+        // Check if mouse is near the end marker (B)  
+        else if (std::abs(norm - loopEndNorm) < markerWidthNorm / 2.0f)
+            isDraggingLoopEnd = true;
+    }
 
-	if (std::abs(norm - loopStartNorm) < 0.03)
-		isDraggingLoopStart = true;
-	else if (std::abs(norm - loopEndNorm) < 0.03)
-		isDraggingLoopEnd = true;
+    // --- Playlist resizing ---
+    auto resizeZone = playlistListBox.getRight(); // right edge of playlist
+    if (std::abs(event.position.x - resizeZone) < 5) // clicked near edge?
+        resizingPlaylist = true;
 }
 
 void PlayerGUI::mouseDrag(const juce::MouseEvent& event)
 {
-	if (!isDraggingLoopStart && !isDraggingLoopEnd)
-		return;
+    // --- Segment loop dragging ---
+    if (isDraggingLoopStart || isDraggingLoopEnd)
+    {
+        auto sliderBounds = positionSlider.getBounds();
+        auto mouseX = event.position.x - sliderBounds.getX();
+        auto norm = juce::jlimit(0.0, 1.0, mouseX / (double)sliderBounds.getWidth());
 
-	auto sliderBounds = positionSlider.getBounds();
-	auto mouseX = event.position.x - sliderBounds.getX();
-	auto norm = juce::jlimit(0.0, 1.0, mouseX / (double)sliderBounds.getWidth());
+        if (isDraggingLoopStart)
+            loopStartNorm = juce::jlimit(0.0, loopEndNorm - 0.01, norm); // keep A < B
+        else if (isDraggingLoopEnd)
+            loopEndNorm = juce::jlimit(loopStartNorm + 0.01, 1.0, norm);
 
-	if (isDraggingLoopStart)
-		loopStartNorm = juce::jlimit(0.0, loopEndNorm - 0.01, norm); // keep A < B
-	else if (isDraggingLoopEnd)
-		loopEndNorm = juce::jlimit(loopStartNorm + 0.01, 1.0, norm);
+        repaint(); // visually update loop region while dragging
+    }
+
+    // --- Playlist resizing ---
+    if (resizingPlaylist)
+    {
+        int newWidth = event.position.x - playlistListBox.getX();
+
+        // Clamp to reasonable limits (prevents it from overlapping or disappearing)
+        playlistWidth = juce::jlimit(150, getWidth() - 150, newWidth);
+
+        playlistListBox.setSize(newWidth, playlistListBox.getHeight());
+        resized(); // reposition other components based on new size
+        repaint();
+    }
+}
+void PlayerGUI::mouseMove(const juce::MouseEvent& event)
+{
+    auto resizeZone = playlistListBox.getRight();
+    if (std::abs(event.position.x - resizeZone) < 5)
+        setMouseCursor(juce::MouseCursor::LeftRightResizeCursor);
+    else
+        setMouseCursor(juce::MouseCursor::NormalCursor);
 }
 
 void PlayerGUI::mouseUp(const juce::MouseEvent&)
 {
-	isDraggingLoopStart = false;
-	isDraggingLoopEnd = false;
+    isDraggingLoopStart = false;
+    isDraggingLoopEnd = false;
+    resizingPlaylist = false;
 }
+void PlayerGUI::mouseEnter(const juce::MouseEvent& event)
+{ 
+	if (auto* btn = dynamic_cast<juce::Button*>(event.eventComponent))
+    {
+        // record the original bounds the first time we see this button
+        if (!originalButtonBounds.count(btn))
+            originalButtonBounds[btn] = btn->getBounds();
+
+        animator.cancelAnimation(btn, false);
+
+        auto original = originalButtonBounds[btn];
+        auto expanded = original.expanded(4);
+
+        animator.animateComponent(btn, expanded, 1.0f, 120, false, 0.3, 0.8);
+
+        //juce::Timer::callAfterDelay(200, [this, btn, original]()
+        //{
+        //    animator.cancelAnimation(btn, false);
+        //    animator.animateComponent(btn, original, 1.0f, 120, false, 0.3, 0.8);
+        //});
+    }
+}
+
+void PlayerGUI::mouseExit(const juce::MouseEvent& event)
+{
+  if (auto* btn = dynamic_cast<juce::Button*>(event.eventComponent))
+    {
+        animator.cancelAnimation(btn, false);
+
+        auto it = originalButtonBounds.find(btn);
+        auto original = (it != originalButtonBounds.end())
+                        ? it->second
+                        : btn->getBounds(); // fallback
+
+        animator.animateComponent(btn, original, 0.88f, 120, false, 0.3, 0.8);
+    }
+}
+
 

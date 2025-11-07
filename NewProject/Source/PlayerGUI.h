@@ -25,8 +25,12 @@ public:
 	void mouseDown(const juce::MouseEvent& event) override;
 	void mouseDrag(const juce::MouseEvent& event) override;
 	void mouseUp(const juce::MouseEvent& event) override;
+	void mouseMove(const juce::MouseEvent& event) override;
+	void mouseExit(const juce::MouseEvent& event) override;
+	void mouseEnter(const juce::MouseEvent& event) override;
 	void  sliderValueChanged(juce::Slider* slider);
 	PlayerAudio& getAudioPlayer() { return playerAudio; }
+	std::function<void()> onToggleView;  // callback to MainComponent
 
 	int getNumRows() override;
 	void paintListBoxItem(int rowNumber, juce::Graphics& g, int width, int height, bool rowIsSelected) override;
@@ -40,7 +44,7 @@ public:
 	void updateMarkerComboBox();
 private:
 	PlayerAudio playerAudio;
-
+	int playlistWidth = 360;
 	bool Paused = true;
 	bool isLooping = false;
 	bool isMuted = false;
@@ -50,6 +54,7 @@ private:
 	bool isDraggingLoopStart = false;
 	bool isDraggingLoopEnd = false;
 	bool isSegmentLooping = false;
+	bool resizingPlaylist = true;
 
 	int markerCounter = 1;
 
@@ -71,11 +76,12 @@ private:
 	juce::DrawableButton addButton{ "Add Track", juce::DrawableButton::ImageFitted };
 	juce::DrawableButton nextButton{ "Next", juce::DrawableButton::ImageFitted };
 	juce::DrawableButton prevButton{ "Previous", juce::DrawableButton::ImageFitted };
+	juce::DrawableButton toggleButton{ "Toggle", juce::DrawableButton::ImageFitted };
 	//juce::DrawableButton togglePlaylistButton{ "Toggle", juce::DrawableButton::ImageFitted };
 	juce::Slider volumeSlider;
 
 	juce::Slider positionSlider;
-
+	juce::TextButton toggleViewButton{ "Toggle View" };
 	/*juce::TextButton rewindButton{ "<< 10sec" };
 	juce::TextButton fastForwardButton{ ">> 10sec" };
 	juce::TextButton loopButton{ "Loop: Off" };
@@ -85,9 +91,9 @@ private:
 	//mute
 	/*juce::TextButton muteButton{ "Mute" };*/
 	//markers
+	juce::Label timeLabel;
 	/*juce::TextButton AddMarker{ "Add Marker" };
 	juce::TextButton clearMarkersButton{ "Clear All" };*/
-	juce::Label timeLabel;
 
 	// Markers using ComboBox
 	juce::ComboBox markerComboBox;
@@ -106,11 +112,13 @@ private:
 	juce::Slider speedSlider;
 	juce::Label speedLabel;
 	std::unique_ptr<juce::FileChooser> fileChooser;
+	std::unordered_map<juce::Button*, juce::Rectangle<int>> originalButtonBounds;
+	void paintOverChildren(juce::Graphics& g) override;
 
 	//for the waveform
 	std::vector<float> waveformData;
 	juce::Rectangle<int> waveformBounds;
-
+	juce::ComponentAnimator animator;
 	//helper functions for waveform
 	void LoadWaveform(const juce::File& file);
 	void DrawWaveform(juce::Graphics& graph);

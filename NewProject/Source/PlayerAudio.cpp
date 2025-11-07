@@ -3,7 +3,6 @@
 #include <fileref.h>
 #include <tag.h>
 
-
 void PlayerAudio::prepareToPlay(int samplesPerBlockExpected, double sampleRate)
 {
     transportSource.prepareToPlay(samplesPerBlockExpected, sampleRate);
@@ -83,12 +82,59 @@ bool PlayerAudio::loadFile(const juce::File& file)
 
             // Step 8: Prepare resampling source
             resamplingSource->prepareToPlay(0, sampleRate);
-
+            loadMetadata(file); 
+            transportSource.start();
             return true;
+            
         }
     }
     return false;
 }
+void PlayerAudio::loadMetadata(const juce::File& file)
+{
+    metadata = AudioMetadata(); 
+    TagLib::FileRef tagFile(file.getFullPathName().toStdString().c_str());
+    if (!tagFile.isNull() && tagFile.tag())
+    {       
+            TagLib::Tag* tag = tagFile.tag();
+            metadata.title = juce::String::fromUTF8(tag->title().toCString(true));
+            metadata.artist = juce::String::fromUTF8(tag->artist().toCString(true));
+            metadata.album = juce::String::fromUTF8(tag->album().toCString(true));
+            metadata.genre = juce::String::fromUTF8(tag->genre().toCString(true));
+            metadata.year = tag->year();
+            metadata.track = tag->track();
+            
+            // Use filename as title if tag is empty
+            if (metadata.title.isEmpty())
+                metadata.title = file.getFileNameWithoutExtension();
+            
+            if (metadata.artist.isEmpty())
+                metadata.artist = "Unknown Artist";
+            if (tagFile.audioProperties())
+        {
+            TagLib::AudioProperties* prop = tagFile.audioProperties();
+            
+            metadata.duration = prop->lengthInSeconds();
+            metadata.bitrate = prop->bitrate();
+            metadata.sampleRate = prop->sampleRate();
+            metadata.channels = prop->channels();
+        }
+        
+        // Determine format from file extension
+        juce::String extension = file.getFileExtension().toLowerCase();
+        if (extension == ".mp3")
+            metadata.format = "MP3";
+        else if (extension == ".wav")
+            metadata.format = "WAV";
+        else if (extension == ".flac")
+            metadata.format = "FLAC";
+        else if (extension == ".ogg")
+            metadata.format = "OGG";
+        else
+            metadata.format = extension.substring(1).toUpperCase();
+    }
+    }
+
 void PlayerAudio::play()
 {
 }

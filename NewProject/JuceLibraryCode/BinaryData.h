@@ -53,6 +53,9 @@ namespace BinaryData
     extern const char*   skipforward_png;
     const int            skipforward_pngSize = 1138;
 
+    extern const char*   split_png;
+    const int            split_pngSize = 839;
+
     extern const char*   square_png;
     const int            square_pngSize = 608;
 
@@ -69,7 +72,7 @@ namespace BinaryData
     const int            LastSession_jsonSize = 113;
 
     // Number of elements in the namedResourceList and originalFileNames arrays.
-    const int namedResourceListSize = 20;
+    const int namedResourceListSize = 21;
 
     // Points to the start of a list of resource names.
     extern const char* namedResourceList[];

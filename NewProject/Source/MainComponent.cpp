@@ -4,6 +4,7 @@
 
 MainComponent::MainComponent()
 {
+
     //players
     addAndMakeVisible(player1);
     addAndMakeVisible(player2);
@@ -11,6 +12,21 @@ MainComponent::MainComponent()
     //unique session files for each player
     player1.getAudioPlayer().setSessionFileName("Player1_Session.json");
     player2.getAudioPlayer().setSessionFileName("Player2_Session.json");
+
+player1.onToggleView = [this]()
+{
+    isSingleView = !isSingleView;
+
+    player2.setVisible(!isSingleView);
+    player1VolumeSlider.setVisible(!isSingleView);
+    player2VolumeSlider.setVisible(!isSingleView);
+    masterVolumeSlider.setVisible(!isSingleView);
+    player1VolumeLabel.setVisible(!isSingleView);
+    player2VolumeLabel.setVisible(!isSingleView);
+    masterVolumeLabel.setVisible(!isSingleView);
+    resized();
+};
+
 
     //Player1 Volume Slider
     player1VolumeSlider.setSliderStyle(juce::Slider::LinearVertical);
@@ -58,27 +74,27 @@ MainComponent::MainComponent()
     masterVolumeLabel.setFont(juce::Font(14.0f, juce::Font::bold));
     addAndMakeVisible(masterVolumeLabel);
 
-    //labels for players
-    player1TitleLabel.setText("PLAYER 1", juce::dontSendNotification);
-    player1TitleLabel.setJustificationType(juce::Justification::centred);
-    player1TitleLabel.setFont(juce::Font(16.0f, juce::Font::bold));
-    player1TitleLabel.setColour(juce::Label::backgroundColourId, juce::Colours::darkblue);
-    player1TitleLabel.setColour(juce::Label::textColourId, juce::Colours::white);
-    addAndMakeVisible(player1TitleLabel);
+    ////labels for players
+    //player1TitleLabel.setText("PLAYER 1", juce::dontSendNotification);
+    //player1TitleLabel.setJustificationType(juce::Justification::centred);
+    //player1TitleLabel.setFont(juce::Font(16.0f, juce::Font::bold));
+    //player1TitleLabel.setColour(juce::Label::backgroundColourId, juce::Colours::darkblue);
+    //player1TitleLabel.setColour(juce::Label::textColourId, juce::Colours::white);
+    //addAndMakeVisible(player1TitleLabel);
 
-    player2TitleLabel.setText("PLAYER 2", juce::dontSendNotification);
-    player2TitleLabel.setJustificationType(juce::Justification::centred);
-    player2TitleLabel.setFont(juce::Font(16.0f, juce::Font::bold));
-    player2TitleLabel.setColour(juce::Label::backgroundColourId, juce::Colours::darkred);
-    player2TitleLabel.setColour(juce::Label::textColourId, juce::Colours::white);
-    addAndMakeVisible(player2TitleLabel);
+    //player2TitleLabel.setText("PLAYER 2", juce::dontSendNotification);
+    //player2TitleLabel.setJustificationType(juce::Justification::centred);
+    //player2TitleLabel.setFont(juce::Font(16.0f, juce::Font::bold));
+    //player2TitleLabel.setColour(juce::Label::backgroundColourId, juce::Colours::darkred);
+    //player2TitleLabel.setColour(juce::Label::textColourId, juce::Colours::white);
+    //addAndMakeVisible(player2TitleLabel);
 
-    mixerTitleLabel.setText("MIXER", juce::dontSendNotification);
-    mixerTitleLabel.setJustificationType(juce::Justification::centred);
-    mixerTitleLabel.setFont(juce::Font(16.0f, juce::Font::bold));
-    mixerTitleLabel.setColour(juce::Label::backgroundColourId, juce::Colours::darkgreen);
-    mixerTitleLabel.setColour(juce::Label::textColourId, juce::Colours::white);
-    addAndMakeVisible(mixerTitleLabel);
+    //mixerTitleLabel.setText("MIXER", juce::dontSendNotification);
+    //mixerTitleLabel.setJustificationType(juce::Justification::centred);
+    //mixerTitleLabel.setFont(juce::Font(16.0f, juce::Font::bold));
+    //mixerTitleLabel.setColour(juce::Label::backgroundColourId, juce::Colours::darkgreen);
+    //mixerTitleLabel.setColour(juce::Label::textColourId, juce::Colours::white);
+    //addAndMakeVisible(mixerTitleLabel);
 
     setSize(1500, 700);
     setAudioChannels(0, 2);
@@ -134,14 +150,24 @@ void MainComponent::resized()
     const int mixerWidth = 250;
     const int playerWidth = (getWidth() - mixerWidth) / 2;
     const int titleHeight = 30;
-
+    if (isSingleView)
+    {
+        player1.setBounds(0, 0, getWidth(), getHeight());
+    }
+    else
+    {
+        const int playerWidth = (getWidth() - mixerWidth) / 2;
+        player1.setBounds(0, 0, playerWidth, getHeight());
+        player2.setBounds(playerWidth, 0, playerWidth, getHeight());
+    }
     //Player1 title and area
     player1TitleLabel.setBounds(0, 0, playerWidth, titleHeight);
-    player1.setBounds(0, titleHeight, playerWidth, getHeight() - titleHeight);
+   // player1.setBounds(0, titleHeight, playerWidth, getHeight() - titleHeight);
 
     //Player2 title and area
     player2TitleLabel.setBounds(playerWidth, 0, playerWidth, titleHeight);
-    player2.setBounds(playerWidth, titleHeight, playerWidth, getHeight() - titleHeight);
+   // player2.setBounds(playerWidth, titleHeight, playerWidth, getHeight() - titleHeight);
+  
 
     //Mixer section
     int mixerX = playerWidth * 2;
@@ -170,6 +196,9 @@ void MainComponent::resized()
     x += sliderWidth + spacing;
     masterVolumeLabel.setBounds(x, mixerContentY, sliderWidth, labelHeight);
     masterVolumeSlider.setBounds(x, mixerContentY + labelHeight + 5, sliderWidth, sliderHeight);
+    tooltipWindow.setColour(juce::TooltipWindow::backgroundColourId, juce::Colours::darkmagenta);
+    tooltipWindow.setColour(juce::TooltipWindow::textColourId, juce::Colours::white);
+    tooltipWindow.setColour(juce::TooltipWindow::outlineColourId, juce::Colours::black);
 }
 void MainComponent::releaseResources()
 {
@@ -178,7 +207,7 @@ void MainComponent::releaseResources()
 }
 void MainComponent::paint(juce::Graphics& g)
 {
-    g.fillAll(juce::Colours::black);
+    g.fillAll(juce::Colours::grey);
 
     const int playerWidth = (getWidth() - 250) / 2;
 
