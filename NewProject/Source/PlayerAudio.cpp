@@ -19,12 +19,6 @@ void PlayerAudio::getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferTo
     else
         bufferToFill.clearActiveBufferRegion();
 
-	//// manually handle looping 
-	//if (isLooping&& transportSource.hasStreamFinished())
-	//{
-	//	transportSource.setPosition(0.0);
-	//	transportSource.start();
-	//}
 }
 
 void PlayerAudio::releaseResources()
@@ -46,23 +40,23 @@ bool PlayerAudio::loadFile(const juce::File& file)
             auto sampleRate = reader->sampleRate;
             auto numChannels = reader->numChannels;
 
-            // Step 1: Stop playback
+            //Stop playback
             transportSource.stop();
 
-            // Step 2: Release old resources
+            //Release old resources
             if (resamplingSource != nullptr)
                 resamplingSource->releaseResources();
             transportSource.releaseResources();
 
-            // Step 3: Disconnect old sources
+            //Disconnect old sources
             transportSource.setSource(nullptr);
             resamplingSource.reset();
             readerSource.reset();
 
-            // Step 4: Create reader source (takes ownership of reader)
+            //Create reader source (takes ownership of reader)
             readerSource = std::make_unique<juce::AudioFormatReaderSource>(reader, true);
 
-            // Step 5: Connect reader to transport
+            //Connect reader to transport
             transportSource.setSource(
                 readerSource.get(),
                 0,
@@ -70,17 +64,17 @@ bool PlayerAudio::loadFile(const juce::File& file)
                 sampleRate
             );
 
-            // Step 6: Prepare transport with the current audio settings
+            //transport with the current audio settings
             transportSource.prepareToPlay(0, sampleRate);
 
-            // Step 7: Create resampling source wrapping transport
+            //Create resampling source wrapping transport
             resamplingSource = std::make_unique<juce::ResamplingAudioSource>(
                 &transportSource,
                 false,
                 numChannels
             );
 
-            // Step 8: Prepare resampling source
+            //Prepare resampling source
             resamplingSource->prepareToPlay(0, sampleRate);
             loadMetadata(file); 
             transportSource.start();
@@ -218,7 +212,7 @@ void PlayerAudio::SaveSession()
 	juce::File saveFile = appFolder.getChildFile(sessionFileName);
 	saveFile.replaceWithText(jsonString);
 
-	DBG("Session saved to: " + saveFile.getFullPathName());
+	
 }
 void PlayerAudio::LoadSession()
 {

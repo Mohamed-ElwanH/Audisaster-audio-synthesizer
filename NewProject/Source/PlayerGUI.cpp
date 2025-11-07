@@ -2,13 +2,7 @@
 #include "PlayerGUI.h"
 #include "PlayerAudio.h"
 
-//static juce::String formatTime(double seconds) //formats time in minutes and seconds
-//{
-//	int totalSeconds = static_cast<int>(seconds);
-//	int minutes = totalSeconds / 60;
-//	int secs = totalSeconds % 60;
-//	return juce::String(minutes) + ":" + juce::String(secs).paddedLeft('0', 2);
-//}
+
 void PlayerGUI::layoutPlaylistControls(juce::Rectangle<int> area)
 {
     juce::FlexBox flexBox;
@@ -16,7 +10,7 @@ void PlayerGUI::layoutPlaylistControls(juce::Rectangle<int> area)
     flexBox.justifyContent = juce::FlexBox::JustifyContent::flexStart; // Align left
     flexBox.alignItems = juce::FlexBox::AlignItems::center;
     
-    // Define the buttons in the order you want them to appear
+    // Define the buttons in wanted order
     juce::Array<juce::Button*> playlistButtons = {
         &loadButton, 
         &addButton, 
@@ -25,12 +19,12 @@ void PlayerGUI::layoutPlaylistControls(juce::Rectangle<int> area)
         &toggleButton
     };
     
-    // Add each button with consistent sizing
+    //button sizing
     for (auto* button : playlistButtons)
     {
         flexBox.items.add(juce::FlexItem(*button)
-            .withMinWidth(60)   // Reasonable minimum
-            .withMaxWidth(80)   // Reasonable maximum  
+            .withMinWidth(60)   
+            .withMaxWidth(80) 
             .withMinHeight(35)
             .withMaxHeight(35)
             .withMargin(juce::FlexItem::Margin(0, 8, 0, 0))); // spacing between buttons
@@ -45,7 +39,7 @@ void PlayerGUI::layoutPlaylistControls(juce::Rectangle<int> area)
     flexBox.justifyContent = juce::FlexBox::JustifyContent::center; // Auto-center!
     flexBox.alignItems = juce::FlexBox::AlignItems::center;
     
-    // All buttons get equal treatment
+    
     juce::Array<juce::Button*> transportButtons = {
         &restartButton, &rewindButton, &startButton, 
         &fastForwardButton, &endButton, &stopButton
@@ -98,7 +92,7 @@ void PlayerGUI::resized()
 	// Position slider
 	positionSlider.setBounds(margin, currentY, contentWidth - timeWidth - spacing, rowHeight);
 
-	//currentY += rowHeight + spacing;
+	
 	timeLabel.setBounds(positionSlider.getRight() + spacing, currentY, timeWidth, rowHeight);
 	currentY += rowHeight + spacing;
 
@@ -117,9 +111,7 @@ void PlayerGUI::resized()
 	currentY += labelHeight + spacing;
 
 
-	//improve spacing
-
-	//int transportY = currentY;
+	
 
 	//controls
 	const int btn = 40;
@@ -168,7 +160,7 @@ else
 	int rightY = currentY;
 
 	markerComboBox.setBounds(rightX, rightY, rightWidth, rowHeight);
-	//rightX += rowHeight + spacing;
+	
 	//speed
     rightY += rowHeight + 50;
 
@@ -180,7 +172,7 @@ rightY += labelHeight + spacing + 20; // Move down past the speed label
 volumeSlider.setBounds(rightX, rightY, 60, 150);  	//playlist controls 
 	
 	int bottomPlsY = height - margin - 35; // Adjust height to match button size
-int controlsWidth = 400; // Or calculate based on available space
+int controlsWidth = 400; //calculate based on available space
 auto playlistControlsArea = juce::Rectangle<int>(rightX, bottomPlsY, controlsWidth, 35);
 layoutPlaylistControls(playlistControlsArea);
 	 
@@ -217,8 +209,6 @@ void PlayerGUI::loadTrack(int index)
 		startButton.setImages(icons["pause"].get());
 
 
-		DBG("Loaded track " + juce::String(currentTrackIndex + 1) + ": " +
-			file.getFileName());
 	}
 
 }
@@ -311,7 +301,7 @@ void PlayerGUI::paintOverChildren(juce::Graphics& g)
     
     
 
-    // Then draw the A–B loop overlay ON TOP of the markers
+    //draws A–B loop to overlay on markers
     if (isSegmentLooping)
     {
         auto startX = sliderBounds.getX() + (float)(loopStartNorm * sliderBounds.getWidth());
@@ -323,7 +313,7 @@ void PlayerGUI::paintOverChildren(juce::Graphics& g)
             endX - startX, sliderBounds.getHeight() 
         }, 6.0f);
 
-        // A-B loop markers (drawn on top of regular markers)
+        // A-B loop markers 
         const float markerWidth = 5.0f;
         g.setColour(juce::Colours::indigo.brighter());
         g.fillRect(juce::Rectangle<float>(
@@ -340,11 +330,11 @@ std::unique_ptr<juce::Drawable> PlayerGUI::loadIcon(const juce::String& filename
 {
 	juce::File iconFile("C:/Icons/" + filename);
 
-	DBG("Looking for icon at: " + iconFile.getFullPathName());
+	
 
 	if (iconFile.existsAsFile())
 	{
-		DBG("Found: " + filename);
+		
 		auto drawable = juce::Drawable::createFromImageFile(iconFile);
 
 		if (drawable)
@@ -354,7 +344,7 @@ std::unique_ptr<juce::Drawable> PlayerGUI::loadIcon(const juce::String& filename
 		}
 	}
 
-	DBG("Icon not found: " + iconFile.getFullPathName());
+	
 	return nullptr;
 }
 
@@ -411,7 +401,6 @@ PlayerGUI::PlayerGUI()
 	icons["restart"] = loadIcon("skip-back.png");
 	icons["end"] = loadIcon("skip-forward.png");
 	icons["segment"] = loadIcon("A-B-loop.png");
-	//icons["playlist"] = loadIcon("list.png");
 	icons["clear"] = loadIcon("brush-cleaning.png");
 	icons["toggle"] = loadIcon("split.png");
 	if (icons["play"])
@@ -576,17 +565,17 @@ volumeSlider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 50, 20);
 	positionSlider.setRange(0.0, 1.0);
 	positionSlider.setSliderStyle(juce::Slider::LinearHorizontal);
 	positionSlider.setTextBoxStyle(juce::Slider::NoTextBox, true, 0, 0);
-	// when user drags slider (only if paused)
+	// when user drags slider if paused
 addAndMakeVisible(toggleButton);
 toggleButton.onClick = [this]()
 {
     if (onToggleView)
-        onToggleView();  // Tell MainComponent we were clicked
+        onToggleView();  
 };
 	positionSlider.onValueChange = [this]()
 		{
 			double total = playerAudio.getLengthInSeconds();
-			if (total > 0.0 && positionSlider.isMouseButtonDown()) // only while dragging
+			if (total > 0.0 && positionSlider.isMouseButtonDown()) // only updates time label while dragging
 			{
 				double current = positionSlider.getValue() * total;
 				timeLabel.setText(
@@ -596,7 +585,7 @@ toggleButton.onClick = [this]()
 			}
 		};
 
-	// Actually seek when user releases the mouse
+	//seeks when user releases the mouse
 	positionSlider.onDragEnd = [this]()
 		{
 			double total = playerAudio.getLengthInSeconds();
@@ -613,7 +602,7 @@ toggleButton.onClick = [this]()
 	timeLabel.setColour(juce::Label::textColourId, juce::Colours::white);
 
 
-	// update slider every 0.1 sec
+	//updates slider every 0.1 sec
 	startTimer(100);
 
 
@@ -773,8 +762,7 @@ void PlayerGUI::buttonClicked(juce::Button* button)
 					"Playlist: " + juce::String(selectedFiles.size()) + " tracks",
 					juce::dontSendNotification);
 
-				DBG("Added " + juce::String(files.size()) + " file(s). Total: " +
-					juce::String(selectedFiles.size()));
+				
 			});
 	}
 	if (button == &prevButton)
@@ -938,16 +926,6 @@ void PlayerGUI::buttonClicked(juce::Button* button)
 
 	}
 
-	//if (isLooping)
-	//{
-	//    loopButton.setButtonText("Loop: On");
-	//    loopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
-	//}
-	//else
-	//{
-	//    loopButton.setButtonText("Loop: Off");
-	//    loopButton.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff323e44));
-	//}
 
 	if (button == &segmentLoopButton)
 	{
@@ -981,7 +959,7 @@ void PlayerGUI::sliderValueChanged(juce::Slider* slider)
 }
 
 
-//draw actual waveform
+//draw waveform
 void PlayerGUI::DrawWaveform(juce::Graphics& graph)
 {
 	if (waveformData.empty())
@@ -1000,7 +978,7 @@ void PlayerGUI::DrawWaveform(juce::Graphics& graph)
 	//draw the waveform
 	graph.setColour(juce::Colours::white);
 
-	int numSamples = (int)waveformData.size(); //break it to samples 
+	int numSamples = (int)waveformData.size(); 
 	float width = (float)waveformBounds.getWidth();
 	float height = (float)waveformBounds.getHeight();
 	float centerY = waveformBounds.getY() + height / 2.0f;
@@ -1012,8 +990,7 @@ void PlayerGUI::DrawWaveform(juce::Graphics& graph)
 	for (int i = 0; i < numSamples; i++)
 	{
 		float x = waveformBounds.getX() + (i / (float)numSamples) * width; //calc horizontal position for each waveform
-		/*what prcnt are we through the waveform?
-		 *width to convert it to px*/
+		
 
 
 		float y = centerY - waveformData[i] * (height / 2.0f) * 0.9f;
@@ -1081,7 +1058,7 @@ void PlayerGUI::LoadWaveform(const juce::File& fileWave)
 		auto numSamples = reader->lengthInSamples;
 		auto numChannels = reader->numChannels;
 		int samplesPerPixel = juce::jmax(1, (int)(numSamples / numSamplesOnDisplay));//how many audio samples each display point represents
-		juce::AudioBuffer<float> buffer(numChannels, samplesPerPixel);//hold one chunk of audio at a time in a temp buffer
+		juce::AudioBuffer<float> buffer(numChannels, samplesPerPixel);//holds one chunk of audio at a time in a temp buffer
 
 		for (int i = 0;i < numSamplesOnDisplay; i++)
 		{
@@ -1097,14 +1074,14 @@ void PlayerGUI::LoadWaveform(const juce::File& fileWave)
 					auto* channelData = buffer.getReadPointer(channel); //pointer to the data of this channel
 					for (int sample = 0;sample < samplesPerPixel;sample++)
 					{
-						peak = juce::jmax(peak, abs(channelData[sample]));//get the largest peak between eac h channel
+						peak = juce::jmax(peak, abs(channelData[sample]));//get the largest peak between each channel
 					}
 				}
 				waveformData.push_back(peak);
 			}
 		}
 	}
-	repaint(); //to update
+	repaint(); // redraw the waveform
 }
 
 
@@ -1278,25 +1255,25 @@ void PlayerGUI::timerCallback()
         }
     }
 
-    // --- Segment loop dragging ---
+    //Segment loop dragging
     if (isSegmentLooping)
     {
         auto sliderBounds = positionSlider.getBounds();
         auto mouseX = event.position.x - sliderBounds.getX();
          auto norm = juce::jlimit(0.0, 1.0, mouseX / (double)sliderBounds.getWidth());
         
-        // Calculate the visual marker width in normalized units (matches the 5px visual width)
+        //visual marker width 
         const float markerWidthNorm = 5.0f / (float)sliderBounds.getWidth();
         
-        // Check if mouse is near the start marker (A)
+        // Check if mouse is near the start marker A
         if (std::abs(norm - loopStartNorm) < markerWidthNorm / 2.0f)
             isDraggingLoopStart = true;
-        // Check if mouse is near the end marker (B)  
+        // Check if mouse is near the end marker B
         else if (std::abs(norm - loopEndNorm) < markerWidthNorm / 2.0f)
             isDraggingLoopEnd = true;
     }
 
-    // --- Playlist resizing ---
+	// Playlist resizing
     auto resizeZone = playlistListBox.getRight(); // right edge of playlist
     if (std::abs(event.position.x - resizeZone) < 5) // clicked near edge?
         resizingPlaylist = true;
@@ -1304,7 +1281,7 @@ void PlayerGUI::timerCallback()
 
 void PlayerGUI::mouseDrag(const juce::MouseEvent& event)
 {
-    // --- Segment loop dragging ---
+    // Segment loop dragging 
     if (isDraggingLoopStart || isDraggingLoopEnd)
     {
         auto sliderBounds = positionSlider.getBounds();
@@ -1319,12 +1296,12 @@ void PlayerGUI::mouseDrag(const juce::MouseEvent& event)
         repaint(); // visually update loop region while dragging
     }
 
-    // --- Playlist resizing ---
+    //Playlist resizing
     if (resizingPlaylist)
     {
         int newWidth = event.position.x - playlistListBox.getX();
 
-        // Clamp to reasonable limits (prevents it from overlapping or disappearing)
+        // Clamp to reasonable limits 
         playlistWidth = juce::jlimit(150, getWidth() - 150, newWidth);
 
         playlistListBox.setSize(newWidth, playlistListBox.getHeight());
