@@ -24,6 +24,11 @@ player1.onToggleView = [this]()
     player1VolumeLabel.setVisible(!isSingleView);
     player2VolumeLabel.setVisible(!isSingleView);
     masterVolumeLabel.setVisible(!isSingleView);
+
+      player1.setSingleView(isSingleView);
+    if (!isSingleView) {
+        player2.setSingleView(false);
+    }
     resized();
 };
 
@@ -207,11 +212,23 @@ void MainComponent::releaseResources()
 }
 void MainComponent::paint(juce::Graphics& g)
 {
-    g.fillAll(juce::Colours::grey);
+    g.setGradientFill(juce::ColourGradient(
+        juce::Colour(0xff1a1a1a), 0, 0,
+        juce::Colour(0xff252525), 0, getHeight(), false));
+    g.fillAll();
 
-    const int playerWidth = (getWidth() - 250) / 2;
+    if (!isSingleView)
+    {
+        const int playerWidth = (getWidth() - 250) / 2;
 
-    g.setColour(juce::Colours::black);
-    g.drawLine(playerWidth, 0, playerWidth, getHeight(), 2.0f);
-    g.drawLine(playerWidth * 2, 0, playerWidth * 2, getHeight(), 2.0f);
+        // Subtle shadow lines instead of harsh black lines
+        g.setColour(juce::Colours::black.withAlpha(0.3f));
+        g.drawLine(playerWidth, 0, playerWidth, getHeight(), 1.0f);
+        g.drawLine(playerWidth * 2, 0, playerWidth * 2, getHeight(), 1.0f);
+
+        // Optional: Add highlight lines for depth
+        g.setColour(juce::Colours::white.withAlpha(0.1f));
+        g.drawLine(playerWidth + 1, 0, playerWidth + 1, getHeight(), 1.0f);
+        g.drawLine(playerWidth * 2 + 1, 0, playerWidth * 2 + 1, getHeight(), 1.0f);
+    }
 }

@@ -17,7 +17,8 @@ public:
 
 	void resized() override;
 	void paint(juce::Graphics& g) override;
-
+	void layoutTransportControls(juce::Rectangle<int> area);
+	void layoutPlaylistControls(juce::Rectangle<int> area);
 	void prepareToPlay(int samplesPerBlockExpected, double sampleRate);
 	void getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferToFill);
 	void releaseResources();
@@ -31,7 +32,11 @@ public:
 	void  sliderValueChanged(juce::Slider* slider);
 	PlayerAudio& getAudioPlayer() { return playerAudio; }
 	std::function<void()> onToggleView;  // callback to MainComponent
-
+	void paintOverChildren(juce::Graphics& g) override;
+	void setSingleView(bool singleView) {
+		isSingleView = singleView;
+		resized(); // Trigger relayout
+	}
 	int getNumRows() override;
 	void paintListBoxItem(int rowNumber, juce::Graphics& g, int width, int height, bool rowIsSelected) override;
 	void listBoxItemDoubleClicked(int row, const juce::MouseEvent& e) override;
@@ -44,7 +49,7 @@ public:
 	void updateMarkerComboBox();
 private:
 	PlayerAudio playerAudio;
-	int playlistWidth = 360;
+	int playlistWidth = 250;
 	bool Paused = true;
 	bool isLooping = false;
 	bool isMuted = false;
@@ -77,7 +82,6 @@ private:
 	juce::DrawableButton nextButton{ "Next", juce::DrawableButton::ImageFitted };
 	juce::DrawableButton prevButton{ "Previous", juce::DrawableButton::ImageFitted };
 	juce::DrawableButton toggleButton{ "Toggle", juce::DrawableButton::ImageFitted };
-	//juce::DrawableButton togglePlaylistButton{ "Toggle", juce::DrawableButton::ImageFitted };
 	juce::Slider volumeSlider;
 
 	juce::Slider positionSlider;
@@ -113,8 +117,7 @@ private:
 	juce::Label speedLabel;
 	std::unique_ptr<juce::FileChooser> fileChooser;
 	std::unordered_map<juce::Button*, juce::Rectangle<int>> originalButtonBounds;
-	void paintOverChildren(juce::Graphics& g) override;
-
+	bool isSingleView = false;
 	//for the waveform
 	std::vector<float> waveformData;
 	juce::Rectangle<int> waveformBounds;

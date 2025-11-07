@@ -12,10 +12,8 @@ struct AudioMetadata
 {
 	juce::String title;
 	juce::String artist;
-	juce::String genre;
+
 	juce::String format;
-	juce::String album;
-	int year = 0;
 	int track = 0;
 	int duration = 0;
 	int bitrate = 0;

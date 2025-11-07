@@ -9,7 +9,58 @@
 //	int secs = totalSeconds % 60;
 //	return juce::String(minutes) + ":" + juce::String(secs).paddedLeft('0', 2);
 //}
-
+void PlayerGUI::layoutPlaylistControls(juce::Rectangle<int> area)
+{
+    juce::FlexBox flexBox;
+    flexBox.flexDirection = juce::FlexBox::Direction::row;
+    flexBox.justifyContent = juce::FlexBox::JustifyContent::flexStart; // Align left
+    flexBox.alignItems = juce::FlexBox::AlignItems::center;
+    
+    // Define the buttons in the order you want them to appear
+    juce::Array<juce::Button*> playlistButtons = {
+        &loadButton, 
+        &addButton, 
+        &removeTrackButton, 
+        &clearPlaylistButton,
+        &toggleButton
+    };
+    
+    // Add each button with consistent sizing
+    for (auto* button : playlistButtons)
+    {
+        flexBox.items.add(juce::FlexItem(*button)
+            .withMinWidth(60)   // Reasonable minimum
+            .withMaxWidth(80)   // Reasonable maximum  
+            .withMinHeight(35)
+            .withMaxHeight(35)
+            .withMargin(juce::FlexItem::Margin(0, 8, 0, 0))); // spacing between buttons
+    }
+    
+    flexBox.performLayout(area);
+}
+	void PlayerGUI::layoutTransportControls(juce::Rectangle<int> area)
+{
+    juce::FlexBox flexBox;
+    flexBox.flexDirection = juce::FlexBox::Direction::row;
+    flexBox.justifyContent = juce::FlexBox::JustifyContent::center; // Auto-center!
+    flexBox.alignItems = juce::FlexBox::AlignItems::center;
+    
+    // All buttons get equal treatment
+    juce::Array<juce::Button*> transportButtons = {
+        &restartButton, &rewindButton, &startButton, 
+        &fastForwardButton, &endButton, &stopButton
+    };
+    
+    for (auto* button : transportButtons)
+    {
+        flexBox.items.add(juce::FlexItem(*button)
+            .withMinWidth(40).withMaxWidth(40)
+            .withMinHeight(40).withMaxHeight(40)
+            .withMargin(juce::FlexItem::Margin(0, 8, 0, 0))); // spacing
+    }
+    
+    flexBox.performLayout(area);
+}
 
 //button intailizations 
 void PlayerGUI::resized()
@@ -76,14 +127,21 @@ void PlayerGUI::resized()
 
 	int ctrlAreaX = controlsArea.getX();
 	int ctrlAreaY = controlsArea.getY();
-
-
+	    const int btnSize = 40;
+	if (isSingleView) 
+{
+    auto transportArea = juce::Rectangle<int>(margin, currentY, contentWidth, btnSize);
+    layoutTransportControls(transportArea);
+} 
+else
+	{
 	restartButton.setBounds(ctrlAreaX, ctrlAreaY, btn, btn); ctrlAreaX += btn + spacing;
 	rewindButton.setBounds(ctrlAreaX, ctrlAreaY, btn, btn); ctrlAreaX += btn + spacing;
 	startButton.setBounds(ctrlAreaX, ctrlAreaY, btn, btn); ctrlAreaX += btn + spacing;
 	fastForwardButton.setBounds(ctrlAreaX, ctrlAreaY, btn, btn); ctrlAreaX += btn + spacing;
 	endButton.setBounds(ctrlAreaX, ctrlAreaY, btn, btn); ctrlAreaX += btn + spacing;
 	stopButton.setBounds(ctrlAreaX, ctrlAreaY, btn, btn);
+	}
 
 	currentY += btn + spacing;
 
@@ -118,123 +176,14 @@ void PlayerGUI::resized()
     rightY += labelHeight + spacing + 10;
 	speedLabel.setBounds(rightX, rightY, rightWidth, labelHeight);
 
-	//volume
-	//volumeSlider.setBounds(rightX, rightY, rightWidth, rowHeight);
-
-	//playlist controls 
+rightY += labelHeight + spacing + 20; // Move down past the speed label
+volumeSlider.setBounds(rightX, rightY, 60, 150);  	//playlist controls 
 	
-	int bottomPlsY = height - margin - btn;
-    loadButton.setBounds(rightX , bottomPlsY, 60, btn);
-    addButton.setBounds(rightX + 40, bottomPlsY, 60, btn);
-    removeTrackButton.setBounds(rightX + 80, bottomPlsY, 80, btn);
-    clearPlaylistButton.setBounds(rightX +  120, bottomPlsY, 80, btn);
-    toggleButton.setBounds(rightX + 160, bottomPlsY, 60, btn);
-	//loadButton.setBounds(margin +360, bottomPlsY, 60, btn);
-	//addButton.setBounds(margin + 400 + spacing, bottomPlsY, 60, btn);
-	//removeTrackButton.setBounds(margin + 440 + spacing * 2, bottomPlsY, 80, btn);
-	//clearPlaylistButton.setBounds(margin + 480 + spacing * 3, bottomPlsY, 80, btn);
-		////center pos
-	//int totalTransportWidth = smallButtonWidth + (mediumButtonWidth * 4) + largeButtonWidth + (spacing * 5);
-	//x = (totalWidth - totalTransportWidth) / 2; //center
-
-	//// ROW 1: Main Transport
-	//loadButton.setBounds(x, transportY, largeButtonWidth, buttonHeight);
-	//x += largeButtonWidth + spacing;
-
-	//restartButton.setBounds(x, transportY, smallButtonWidth, buttonHeight);
-	//x += smallButtonWidth + spacing;
-
-	//rewindButton.setBounds(x, transportY, mediumButtonWidth, buttonHeight);
-	//x += mediumButtonWidth + spacing;
-
-	//startButton.setBounds(x, transportY, largeButtonWidth, buttonHeight);
-	//x += largeButtonWidth + spacing;
-
-	//fastForwardButton.setBounds(x, transportY, mediumButtonWidth, buttonHeight);
-	//x += mediumButtonWidth + spacing;
-
-	//endButton.setBounds(x, transportY, smallButtonWidth, buttonHeight);
-	//x += smallButtonWidth + spacing;
-
-	//stopButton.setBounds(x, transportY, mediumButtonWidth, buttonHeight);
-
-	//currentY += buttonHeight + spacing + 5;
-
-	//// ROW 2: Playback Features
-	//y += buttonHeight + spacing + 5;
-	//x = margin;
-
-	//loopButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
-	//x += mediumButtonWidth + spacing;
-
-	//segmentLoopButton.setBounds(x, y, largeButtonWidth, buttonHeight);
-	//x += largeButtonWidth + spacing;
-
-	//muteButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
-	//x += mediumButtonWidth + spacing * 2;
-
-	//prevButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
-	//x += mediumButtonWidth + spacing;
-
-	//nextButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
-
-	//// ROW 3: Markers & Playlist
-	//y += buttonHeight + spacing + 5;
-	//x = margin;
-
-	//AddMarker.setBounds(x, y, largeButtonWidth, buttonHeight);
-	//x += largeButtonWidth + spacing;
-
-	//clearMarkersButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
-	//x += mediumButtonWidth + spacing * 2;
-
-	//addButton.setBounds(x, y, largeButtonWidth, buttonHeight);
-	//x += largeButtonWidth + spacing;
-
-	//removeTrackButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
-	//x += mediumButtonWidth + spacing;
-
-	//clearPlaylistButton.setBounds(x, y, mediumButtonWidth, buttonHeight);
-
-
-
-	//y += sliderHeight + 5;
-
-
-
-
-	//currentY += 25;
-	//int halfWidth = availableWidth / 2;
-
-	//y += labelHeight + 3;
-	//artistLabel.setBounds(margin, currentY, halfWidth, 20);
-	//formatLabel.setBounds(margin + halfWidth, currentY, halfWidth, 20);
-
-	//currentY += 23;
-
-	//y += labelHeight + 3;
-	//playlistCountLabel.setBounds(margin, currentY, availableWidth, 20);
-	//currentY += 23;
-	//// Markers
-	//y += labelHeight + 10;
-	//markerLabel.setBounds(margin, y, 100, labelHeight);
-	//markerComboBox.setBounds(margin + 105, y, 180, 25);
-
-	//// Playlist
-	//y += 35;
-	//playlistLabel.setBounds(margin, y, 100, labelHeight);
-
-	//y += 25;
-	//int playlistHeight = getHeight() - y - margin - 10;
-	//playlistListBox.setBounds(margin, y, availableWidth, playlistHeight);
-	//
-	//y += playlistHeight + 10;
-	//removeTrackButton.setBounds(margin, y, 120, 30);
-	//clearPlaylistButton.setBounds(margin + 130, y, 120, 30);
-	////speedSlider.setBounds(250, y, getWidth() - 270, 30);
-	//volumeSlider.setBounds(20, 120, getWidth() - 40, 30);
-
-	//speedSlider.setBounds(margin, currentY, getWidth() - 90, 30); //Makes it stretch with the window width
+	int bottomPlsY = height - margin - 35; // Adjust height to match button size
+int controlsWidth = 400; // Or calculate based on available space
+auto playlistControlsArea = juce::Rectangle<int>(rightX, bottomPlsY, controlsWidth, 35);
+layoutPlaylistControls(playlistControlsArea);
+	 
 }
 
 void PlayerGUI::loadTrack(int index)
@@ -352,46 +301,7 @@ void PlayerGUI::paint(juce::Graphics& g)
 	g.fillAll(juce::Colours::transparentBlack);
 
 	
-	//if (isSegmentLooping)
-	//{
-	//	auto sliderBounds = positionSlider.getBounds();
-	//	auto startX = sliderBounds.getX() + loopStartNorm * sliderBounds.getWidth();
-	//	auto endX = sliderBounds.getX() + loopEndNorm * sliderBounds.getWidth();
-
-	//	juce::Colour darkOverlay = juce::Colours::black.withAlpha(0.4f); //darken loop sarea 
-	//	g.setColour(darkOverlay);
-	//	g.fillRoundedRectangle(
-	//		juce::Rectangle<float>(startX, sliderBounds.getY(), endX - startX, sliderBounds.getHeight()),
-	//		6.0f // corner radius
-	//	);
-
-
-	//	float markerWidth = 6.0f;
-	//	float markerCornerRadius = 3.0f;
-
-	//	// Start marker (A)
-	//	g.setColour(juce::Colours::blue);
-	//	g.fillRoundedRectangle(
-	//		juce::Rectangle<float>(startX - markerWidth / 2, sliderBounds.getY(), markerWidth, sliderBounds.getHeight()),
-	//		markerCornerRadius
-	//	);
-
-	//	// End marker (B)
-	//	g.setColour(juce::Colours::blue);
-	//	g.fillRoundedRectangle(
-	//		juce::Rectangle<float>(endX - markerWidth / 2, sliderBounds.getY(), markerWidth, sliderBounds.getHeight()),
-	//		markerCornerRadius
-	//	);
-
-
-
-	//	g.drawRoundedRectangle(
-	//		juce::Rectangle<float>(endX - markerWidth / 2, sliderBounds.getY(), markerWidth, sliderBounds.getHeight()),
-	//		markerCornerRadius,
-	//		1.5f
-	//	);
-	//}
-	//so the wave form would be drawn
+	
     DrawWaveform(g);
 
 }
@@ -473,7 +383,7 @@ void PlayerGUI::updateUI()
 
 PlayerGUI::PlayerGUI()
 {
-	for (auto* btn : { &loadButton, &startButton , &stopButton , &fastForwardButton , &rewindButton , &muteButton , &loopButton, &restartButton, &endButton, &addButton, &prevButton, &nextButton,&AddMarker,&clearMarkersButton, &removeTrackButton, &clearPlaylistButton,&segmentLoopButton })
+	for (auto* btn : { &loadButton, &startButton , &stopButton , &fastForwardButton , &rewindButton , &muteButton , &loopButton, &restartButton, &endButton, &addButton, &prevButton, &nextButton,&AddMarker,&clearMarkersButton, &removeTrackButton, &clearPlaylistButton,&segmentLoopButton, &toggleButton })
 	{
 		btn->addListener(this);
 		addAndMakeVisible(btn);
@@ -616,7 +526,7 @@ PlayerGUI::PlayerGUI()
 	addAndMakeVisible(volumeSlider);
 	volumeSlider.setValue(1.0);
 	volumeSlider.setSliderStyle(juce::Slider::LinearVertical);
-
+volumeSlider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 50, 20);
 	// Marker ComboBox
 	markerComboBox.addListener(this);
 	markerComboBox.setText("No markers");
@@ -643,7 +553,21 @@ PlayerGUI::PlayerGUI()
 
 	playlistCountLabel.setText("Playlist: 0 tracks", juce::dontSendNotification);
 	addAndMakeVisible(playlistCountLabel);
-
+	// Position slider - indigo theme
+	  positionSlider.setColour(juce::Slider::thumbColourId, juce::Colour(0xff6a0dad));
+    positionSlider.setColour(juce::Slider::trackColourId, juce::Colour(0xff4b0082));
+    positionSlider.setColour(juce::Slider::backgroundColourId, juce::Colour(0xff2d2d2d));
+    
+    // Volume slider - indigo theme  
+    volumeSlider.setColour(juce::Slider::thumbColourId, juce::Colour(0xff6a0dad));
+    volumeSlider.setColour(juce::Slider::trackColourId, juce::Colour(0xff4b0082));
+    volumeSlider.setColour(juce::Slider::backgroundColourId, juce::Colour(0xff2d2d2d));
+    
+    // Speed slider - indigo theme
+    speedSlider.setColour(juce::Slider::thumbColourId, juce::Colour(0xff6a0dad));
+    speedSlider.setColour(juce::Slider::trackColourId, juce::Colour(0xff4b0082));
+    
+    playlistListBox.setColour(juce::ListBox::backgroundColourId, juce::Colour(0xff1e1e1e));
 
 	playerAudio.LoadSession();
 
@@ -730,7 +654,7 @@ clearMarkersButton.setTooltip("Remove all markers");
 
 prevButton.setTooltip("Play previous track");
 nextButton.setTooltip("Play next track");
-
+toggleButton.setTooltip("Toggle single player view / dual player view");
 speedSlider.setTooltip("Adjust playback speed (0.5x – 2x)");
 volumeSlider.setTooltip("Adjust track volume");
 markerComboBox.setTooltip("Jump to a saved marker");
@@ -1117,7 +1041,7 @@ void PlayerGUI::DrawWaveform(juce::Graphics& graph)
             float markerX = waveformBounds.getX() + (float)(marker.position / totalLength) * width;
             
             // Draw vertical line through waveform
-            graph.setColour(juce::Colours::yellow);
+            graph.setColour(juce::Colours::indigo);
             graph.drawLine(markerX, waveformBounds.getY(), markerX, waveformBounds.getBottom(), 2.0f);
             
             // Draw marker label at top

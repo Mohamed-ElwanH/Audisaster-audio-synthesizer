@@ -99,9 +99,9 @@ void PlayerAudio::loadMetadata(const juce::File& file)
             TagLib::Tag* tag = tagFile.tag();
             metadata.title = juce::String::fromUTF8(tag->title().toCString(true));
             metadata.artist = juce::String::fromUTF8(tag->artist().toCString(true));
-            metadata.album = juce::String::fromUTF8(tag->album().toCString(true));
-            metadata.genre = juce::String::fromUTF8(tag->genre().toCString(true));
-            metadata.year = tag->year();
+           
+          
+
             metadata.track = tag->track();
             
             // Use filename as title if tag is empty
