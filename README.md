@@ -2,6 +2,9 @@
 
 A cross-platform desktop audio player and playlist manager built with C++ and the [JUCE](https://juce.com/) framework. The application features a dual-deck layout, a built-in mixer, waveform visualization, session persistence, and audio metadata reading via TagLib.
 
+<img width="1590" height="912" alt="image" src="https://github.com/user-attachments/assets/5235430a-3a29-4d7a-888a-ee67642737a9" />
+
+
 ---
 
 ## Features
